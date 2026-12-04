@@ -77,7 +77,7 @@ const FourthSection = () => {
         />
 
         {/* Degradados para que el texto se lea sobre cualquier foto */}
-        <div className="pointer-events-none absolute inset-0 bg-black/25 max-md:bg-black/50" />
+        <div className="pointer-events-none absolute inset-0 bg-black/25 nodesk:bg-black/50" />
         <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-black/85 via-black/45 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-black/70 to-transparent" />
 
@@ -95,7 +95,7 @@ const FourthSection = () => {
         {/* key → se vuelve a animar cada vez que cambia */}
         <div
           key={`txt-${activeItem.id}`}
-          className="hero-fade-up max-md:animate-none! max-md:opacity-100! absolute left-6 right-6 top-1/2 z-20 -translate-y-1/2 md:left-16 md:right-auto md:max-w-xl"
+          className="hero-fade-up nodesk:animate-none! nodesk:opacity-100! absolute left-6 right-6 top-1/2 z-20 -translate-y-1/2 md:left-16 md:right-auto md:max-w-xl"
           style={{ animationDuration: "0.7s" }}
         >
           <p className="font-luxury text-sm tracking-[0.35em] text-[#e8c9a0]/80 tabular-nums">

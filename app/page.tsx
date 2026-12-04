@@ -14,8 +14,11 @@ import FourthSection from "./sections/FourthSection";
 import FifthSection from "./sections/FifthSection";
 import AboutIntro from "./sections/AboutIntro";
 import { lenisRef } from "./lib/lenis";
+import { onSiteReady } from "./lib/siteReady";
+import SiteLoader from "./components/SiteLoader";
 import { HeroParticles, HeroScrollHint, HeroVerse } from "./components/HeroExtras";
 
+import { isDesktop } from "./lib/media";
 gsap.registerPlugin(SplitText);
 gsap.registerPlugin(ScrollTrigger);
 
@@ -24,11 +27,12 @@ export default function Home() {
   // Efecto para las imagenes
   useEffect(() => {
     // En móvil el hero es estático: se muestra todo de inmediato
-    if (!window.matchMedia("(min-width: 768px)").matches) {
+    if (!isDesktop()) {
       gsap.set([".shape", ".bee"], { opacity: 1, y: 0, scale: 1 });
       return;
     }
-    const tl = gsap.timeline();
+    // estado inicial ya, animación cuando termine la pantalla de carga
+    const tl = gsap.timeline({ paused: true });
     tl.fromTo(
       ".shape",
       { y: 200, opacity: 0, scale: 1.2 },
@@ -40,6 +44,11 @@ export default function Home() {
       { y: 0, opacity: 1, duration: 1.2, ease: "back.inOut(0.7)" },
       "-=0.7",
     );
+    const off = onSiteReady(() => tl.play());
+    return () => {
+      off();
+      tl.kill();
+    };
   }, []);
 
   // Efecto para el texto
@@ -62,9 +71,15 @@ export default function Home() {
       },
     });
     // En móvil el texto queda estático
-    if (!window.matchMedia("(min-width: 768px)").matches) return;
-    SplitText.create(".p_text_1", animProps(0));
-    SplitText.create(".p_text_2", animProps(0.9));
+    if (!isDesktop()) return;
+    let splits: SplitText[] = [];
+    const off = onSiteReady(() => {
+      splits = [SplitText.create(".p_text_1", animProps(0)), SplitText.create(".p_text_2", animProps(0.9))];
+    });
+    return () => {
+      off();
+      splits.forEach((s) => s.revert());
+    };
   }, []);
 
   //Efecto para scroll
@@ -79,6 +94,9 @@ export default function Home() {
   })
 
   lenisRef.current = lenis
+  // sin scroll mientras está la pantalla de carga
+  lenis.stop()
+  const offReady = onSiteReady(() => lenis.start())
 
   //actalizar scrolltriger cuando Lenis haga scroll
   lenis.on("scroll", ScrollTrigger.update)
@@ -95,6 +113,7 @@ export default function Home() {
 
   //Limpiar lenis
   return () => {
+    offReady()
     gsap.ticker.remove(update)
     lenis.destroy()
     lenisRef.current = null
@@ -104,6 +123,7 @@ export default function Home() {
 
   return (
     <>
+    <SiteLoader />
     <main id="inicio" data-nav-theme="dark" className="scene  w-full relative  h-[80vh] md:h-screen overflow-hidden bg-[url('/assets/landscape2.png')] bg-no-repeat bg-cover">
       {/* Gradiente inferior que fusiona con la sección siguiente */}
       <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none z-30" style={{ background: "linear-gradient(to bottom, transparent, black)" }} />
@@ -113,9 +133,9 @@ export default function Home() {
       <HeroVerse />
 
       {/* Título en móvil: se lee en orden y sin animaciones */}
-      <div className="absolute inset-x-0 top-[14%] z-30 px-6 text-center text-stone-100 md:hidden [text-shadow:0_4px_16px_rgba(0,0,0,0.55)]">
-        <p className="font-luxury text-2xl tracking-wide text-stone-200">¿A quién</p>
-        <h1 className="font-luxury mt-1 text-[2.9rem] leading-[1.02] tracking-wide">
+      <div className="absolute inset-x-0 top-[14%] md:top-[12%] z-30 px-6 text-center text-stone-100 xl:hidden [text-shadow:0_4px_16px_rgba(0,0,0,0.55)]">
+        <p className="font-luxury text-2xl md:text-4xl tracking-wide text-stone-200">¿A quién</p>
+        <h1 className="font-luxury mt-1 text-[2.9rem] md:text-7xl leading-[1.02] tracking-wide">
           iremos
           <br />
           nosotros<span className="font-pinyon">?</span>
@@ -126,7 +146,7 @@ export default function Home() {
       <section className="w-full h-full  flex justify-center items-center text-center
        md:translate-y-32 
       sm:-translate-y-20 xl:translate-y-0 xl:-translate-x-2 md:-translate-x-12 ">
-      <div className="p_text_1 hidden md:block absolute lg:top-[55%] lg:left-[20%]
+      <div className="p_text_1 hidden xl:block absolute lg:top-[55%] lg:left-[20%]
        xl:left-[12%] xl:top-[75%] sm:left-[10%] sm:top-[70%]
         md:top-[60%] md:left-[10%]  top-[35%] left-[2%] xl:translate-x-48 
         2xl:translate-x-56 md:translate-x-20
@@ -142,7 +162,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className=" p_text_2 hidden md:block absolute lg:top-[6%]
+      <div className=" p_text_2 hidden xl:block absolute lg:top-[6%]
        xl:top-[16%] md:top-[8%]
        top-[20%] left-[24%] sm:left-[30%] sm:top-[50%]
        xl:left-[37%] 2xl:left-[40%] 
@@ -174,19 +194,19 @@ export default function Home() {
             width={1100}
             height={1100}
             loading="eager"
-            className="object-cover scale-175 md:scale-145 -translate-y-1/2 md:-translate-y-[5%] "
+            className="object-cover scale-175 lg:scale-145 -translate-y-1/2 lg:-translate-y-[5%] "
           />
-          <div className="bee absolute xl:top-[56%]  lg:top-[23%] 
-          md:top-[20%] md:left-[40%] left-[-5%] top-[-55%] lg:left-[43%] 
-           xl:-translate-x-1/2 md:-translate-x-[35%]  xl:-translate-y-1/2     
-           xl:scale-[1.6] lg:scale-[1.8] md:scale-[2.2] sm:scale-125   z-[-1] ">
+          <div className="bee absolute xl:top-[56%]  lg:top-[28%] 
+          left-[-5%] top-[-55%] lg:left-[43%] 
+           xl:-translate-x-1/2 lg:-translate-x-[35%]  xl:-translate-y-1/2     
+           xl:scale-[1.6] lg:scale-[1.8] z-[-1] ">
             <Image
               alt="img"
               src="/assets/Bee.png"
               width={900}
               height={900}
               priority
-              className="scale-185 md:scale-120"
+              className="scale-185 lg:scale-120"
             />
           </div>
         </div>

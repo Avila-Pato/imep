@@ -29,7 +29,7 @@ const PARTICLES = Array.from({ length: 26 }, () => ({
 
 /** 3 · Polvo de luz flotando */
 export const HeroParticles = () => (
-  <div aria-hidden className="pointer-events-none absolute inset-0 z-10 hidden overflow-hidden md:block">
+  <div aria-hidden className="pointer-events-none absolute inset-0 z-10 hidden overflow-hidden desk:block">
     {PARTICLES.map((p, i) => (
       <span
         key={i}
@@ -73,13 +73,13 @@ export const HeroScrollHint = () => {
   return (
     <div
       ref={wrapRef}
-      className="absolute z-40 bottom-5 left-1/2 hidden md:block"
+      className="absolute z-40 bottom-5 left-1/2 hidden desk:block"
       style={{ transform: "translate(-50%, 0)" }}
     >
       <a
         href="#nosotros"
         aria-label="Desliza para ver más"
-        className="hero-fade-up max-md:animate-none! max-md:opacity-100! flex flex-col items-center gap-1 text-stone-200
+        className="hero-fade-up nodesk:animate-none! nodesk:opacity-100! flex flex-col items-center gap-1 text-stone-200
         [text-shadow:0_2px_8px_rgba(0,0,0,0.6)] hover:text-white transition-colors"
         style={{ animationDelay: "2.6s" }}
       >
@@ -95,7 +95,7 @@ export const HeroScrollHint = () => {
 /** Versículo completo (abajo a la izquierda) */
 export const HeroVerse = () => (
   <figure
-    className="hero-fade-up max-md:animate-none! max-md:opacity-100! absolute z-40 bottom-8 left-5 md:bottom-12 md:left-12
+    className="hero-fade-up nodesk:animate-none! nodesk:opacity-100! absolute z-40 bottom-8 left-5 md:bottom-12 md:left-12
     max-w-[16rem] md:max-w-xs border-l border-white/40 pl-4
     text-stone-200 [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]"
     style={{ animationDelay: "2.2s" }}

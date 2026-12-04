@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import RevealLayout from "./components/RevealLayout";
 
 
 
@@ -35,9 +34,17 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       suppressHydrationWarning
 
     >
+      <head>
+        {/* Pantalla de carga solo la primera visita: si ya se vio, se oculta antes de pintar.
+            Para volver a verla: abrir el sitio con ?intro (ej. localhost:3000/?intro) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(/[?&]intro(=|&|$)/.test(location.search))localStorage.removeItem("imep-intro-seen");else if(localStorage.getItem("imep-intro-seen"))document.documentElement.classList.add("intro-seen")}catch(e){}`,
+          }}
+        />
+        <style>{`html.intro-seen .site-loader{display:none!important}`}</style>
+      </head>
       <body className="min-h-full flex flex-col">
-        {/* <RevealLayout> */}
-          {/* </RevealLayout> */}
           {children}
         </body>
     </html>

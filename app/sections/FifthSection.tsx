@@ -8,6 +8,7 @@ import MapView from "../components/MapViewLoader";
 import StoneLantern from "../components/StoneLantern";
 import { HORARIOS, IGLESIA, useProximoCulto } from "../data/horarios";
 
+import { isDesktop } from "../lib/media";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const GOLD = "#e8c9a0";
@@ -19,7 +20,7 @@ const FifthSection = () => {
   useGSAP(
     () => {
       // En móvil los textos quedan estáticos (sin animación)
-      if (!window.matchMedia("(min-width: 768px)").matches) return;
+      if (!isDesktop()) return;
       gsap
         .timeline({
           scrollTrigger: { trigger: rootRef.current, start: "top 65%" },

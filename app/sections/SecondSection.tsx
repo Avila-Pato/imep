@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/all";
 import { useGSAP } from "@gsap/react";
 
+import { DESKTOP_QUERY } from "../lib/media";
 gsap.registerPlugin(ScrollTrigger);
 
 // `focus` = punto de la foto que se mantiene visible dentro del arco
@@ -47,7 +48,7 @@ const SecondSection = () => {
     () => {
       const mm = gsap.matchMedia();
 
-      mm.add("(min-width: 768px)", () => {
+      mm.add(DESKTOP_QUERY, () => {
         const track = trackRef.current;
         if (!track) return;
         const distance = () => track.scrollWidth - window.innerWidth;
@@ -163,7 +164,7 @@ const SecondSection = () => {
           <h1 className="font-luxury italic text-stone-100 lg:text-5xl md:text-4xl text-[1.6rem] leading-snug text-center text-balance">
             Por tanto, aceptaos los unos a los otros,
             {/* en móvil el texto fluye solo (el salto forzado lo cortaba mal) */}
-            <br className="hidden md:block" />{" "}
+            <br className="hidden desk:block" />{" "}
             como también Cristo nos aceptó.
           </h1>
 
@@ -180,11 +181,11 @@ const SecondSection = () => {
         <section
           id="galeria"
           ref={galleryRef}
-          className="relative w-full overflow-hidden pb-16 md:flex md:h-screen md:items-center md:pb-0"
+          className="relative w-full overflow-hidden pb-16 desk:flex desk:h-screen desk:items-center desk:pb-0"
         >
           <div
             ref={trackRef}
-            className="hidden md:flex md:items-center md:gap-[3vw] md:px-[8vw] md:will-change-transform"
+            className="hidden desk:flex md:items-center md:gap-[3vw] md:px-[8vw] md:will-change-transform"
           >
             {/* Panel de introducción */}
             <div className="hidden shrink-0 md:block md:w-[26vw]">
@@ -240,14 +241,14 @@ const SecondSection = () => {
           </div>
 
           {/* ── Móvil: collage estático con todas las fotos ─────────────── */}
-          <div className="px-5 md:hidden">
+          <div className="px-5 md:px-10 desk:hidden">
             <div className="mb-6 text-center">
-              <p className="font-pinyon text-4xl leading-none text-[#e8c9a0]">Momentos</p>
+              <p className="font-pinyon text-4xl md:text-5xl leading-none text-[#e8c9a0]">Momentos</p>
               <p className="font-luxury mt-2 text-[10px] tracking-[0.35em] uppercase text-stone-300/80">
                 de nuestra iglesia
               </p>
             </div>
-            <div className="grid auto-rows-[118px] grid-cols-2 gap-2.5">
+            <div className="mx-auto grid max-w-3xl auto-rows-[118px] grid-cols-2 gap-2.5 sm:auto-rows-[170px] md:auto-rows-[210px] md:gap-4">
               {MOBILE_COLLAGE.map(({ i, span }) => (
                 <div
                   key={SLIDES[i].src}
@@ -257,7 +258,7 @@ const SecondSection = () => {
                     src={SLIDES[i].src}
                     alt={`Momento de la iglesia ${i + 1}`}
                     fill
-                    sizes="(max-width: 767px) 100vw, 1px"
+                    sizes="(max-width: 1023px) 70vw, 1px"
                     className="object-cover"
                     style={{ objectPosition: SLIDES[i].focus }}
                   />
@@ -267,7 +268,7 @@ const SecondSection = () => {
           </div>
 
           {/* Barra de avance (desktop) */}
-          <div className="absolute bottom-[6vh] left-1/2 hidden h-px w-[30vw] -translate-x-1/2 bg-white/10 md:block">
+          <div className="absolute bottom-[6vh] left-1/2 hidden h-px w-[30vw] -translate-x-1/2 bg-white/10 desk:block">
             <div className="arch-progress h-full origin-left scale-x-0 bg-[#e8c9a0]" />
           </div>
         </section>

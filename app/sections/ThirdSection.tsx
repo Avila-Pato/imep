@@ -7,6 +7,7 @@ import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { lenisRef } from "../lib/lenis";
 
+import { DESKTOP_QUERY } from "../lib/media";
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
 const ParallexPhoto = () => {
@@ -42,8 +43,8 @@ const ParallexPhoto = () => {
 
       mm.add(
         {
-          isDesktop: "(min-width: 769px)",
-          isMobile: "(max-width: 768px)",
+          isDesktop: DESKTOP_QUERY,
+          isMobile: `not all and ${DESKTOP_QUERY}`,
         },
         (context) => {
           const { isDesktop } = context.conditions as { isDesktop: boolean };
@@ -201,7 +202,7 @@ const ParallexPhoto = () => {
       style={{ backgroundImage: "url('/w-bg.jpg')" }}
     >
       {/* Desktop Section */}
-      <section className="hero-parallex section-parallex hidden md:block">
+      <section className="hero-parallex section-parallex hidden desk:block">
         {/* Encabezado que se ve antes de que la foto crezca */}
         <div
           className="parallex-intro pointer-events-none absolute inset-y-0 left-0 z-1
@@ -288,19 +289,19 @@ const ParallexPhoto = () => {
       </section>
 
       {/* Mobile Section: estática, sin animaciones */}
-      <section className="relative px-5 py-16 md:hidden">
-        <p className="font-pinyon text-4xl leading-none text-red-800/90">Bienvenidos al</p>
-        <h2 className="font-luxury mt-2 text-2xl uppercase tracking-[0.14em] text-[#3b2f25]">
+      <section className="relative mx-auto max-w-3xl px-5 py-16 md:px-10 md:py-24 desk:hidden">
+        <p className="font-pinyon text-4xl md:text-5xl leading-none text-red-800/90">Bienvenidos al</p>
+        <h2 className="font-luxury mt-2 text-2xl md:text-4xl uppercase tracking-[0.14em] text-[#3b2f25]">
           Templo Imep Central
         </h2>
         <span className="mt-4 block h-px w-20 bg-linear-to-r from-[#3b2f25]/60 to-transparent" />
 
-        <div className="relative mt-8 aspect-4/5 w-full overflow-hidden rounded-2xl shadow-[0_25px_50px_-20px_rgba(59,47,37,0.6)]">
+        <div className="relative mt-8 aspect-4/5 md:aspect-4/3 w-full overflow-hidden rounded-2xl shadow-[0_25px_50px_-20px_rgba(59,47,37,0.6)]">
           <Image
             src="/assets/img/1.jpg"
             alt="Templo Imep Central"
             fill
-            sizes="100vw"
+            sizes="(max-width: 1023px) 100vw, 1px"
             className="object-cover"
             style={{ objectPosition: "48% 40%" }}
           />
@@ -310,7 +311,7 @@ const ParallexPhoto = () => {
           />
         </div>
 
-        <p className="font-luxury mt-7 border-l border-[#3b2f25]/40 pl-4 text-base leading-relaxed text-[#3b2f25]/85">
+        <p className="font-luxury mt-7 border-l border-[#3b2f25]/40 pl-4 text-base md:text-lg leading-relaxed text-[#3b2f25]/85">
           Iglesia misión evangélica pentecostal, fundada con la visión de ser
           un templo de adoración, enseñanza y comunión para la gloria de Dios.
         </p>

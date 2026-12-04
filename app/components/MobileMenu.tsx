@@ -66,7 +66,7 @@ const MobileMenu = ({ open, onClose, active }: MobileMenuProps) => {
     <div
       ref={rootRef}
       aria-hidden={!open}
-      className="invisible pointer-events-none fixed inset-0 z-45 flex flex-col overflow-y-auto opacity-0 md:hidden
+      className="invisible pointer-events-none fixed inset-0 z-45 flex flex-col overflow-y-auto opacity-0 desk:hidden
       bg-[#0c0a08] bg-[url('/assets/stone-wall.webp')] bg-cover bg-center"
     >
       {/* oscurece la piedra */}

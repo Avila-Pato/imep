@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
+import { onSiteReady } from "../lib/siteReady";
 import MobileMenu, { currentSection } from "./MobileMenu";
 import { NAV_ITEMS, type NavId } from "../data/nav";
 
+import { isDesktop } from "../lib/media";
 gsap.registerPlugin(useGSAP);
 
 const Navbar = () => {
@@ -61,7 +63,7 @@ const Navbar = () => {
       detectTheme();
       if (Math.abs(y - lastY) > 6) {
         // solo en escritorio: en el celular la barra no cambia de tamaño
-        setCompact(window.innerWidth >= 768 && y > lastY && y > 300);
+        setCompact(isDesktop() && y > lastY && y > 300);
         lastY = y;
       }
     };
@@ -90,15 +92,18 @@ const Navbar = () => {
   // Entrada escalonada
   useGSAP(
     () => {
-      if (!window.matchMedia("(min-width: 768px)").matches) return;
-      gsap.from(".nav-anim", {
+      if (!isDesktop()) return;
+      // entra junto con el hero, al terminar la pantalla de carga
+      const tween = gsap.from(".nav-anim", {
         y: -24,
         opacity: 0,
         duration: 0.8,
         ease: "power3.out",
         stagger: 0.08,
         delay: 0.4,
+        paused: true,
       });
+      return onSiteReady(() => tween.play());
     },
     { scope: navRef },
   );
@@ -112,17 +117,17 @@ const Navbar = () => {
     <>
       <nav
         ref={navRef}
-        className="fixed top-0 left-0 w-full z-50 md:px-6"
+        className="fixed top-0 left-0 w-full z-50 desk:px-6"
       >
         <div
           className={`relative mx-auto flex items-center justify-between
           transition-all duration-500 ease-out
           ${scrolled
-            ? `md:rounded-full backdrop-blur-md md:shadow-lg ${isCompact ? "max-w-3xl md:mt-2 px-4 md:px-5 py-2 md:py-0.5" : "md:max-w-5xl md:mt-3 px-4 md:px-6 py-2 md:py-1.5"}`
-            : "max-w-full mt-0 rounded-none px-4 py-3 md:py-2 bg-transparent border border-transparent"}
+            ? `desk:rounded-full backdrop-blur-md desk:shadow-lg ${isCompact ? "max-w-3xl desk:mt-2 px-4 desk:px-5 py-2 desk:py-0.5" : "desk:max-w-5xl desk:mt-3 px-4 desk:px-6 py-2 desk:py-1.5"}`
+            : "max-w-full mt-0 rounded-none px-4 py-3 desk:py-2 bg-transparent border border-transparent"}
           ${/* celular: barra completa y sólida pegada arriba; escritorio: cápsula de vidrio */ ""}
-          ${light ? "bg-[#FFFAF0]/95 md:bg-[#FFFAF0]/80 md:shadow-black/10 border-b border-neutral-900/10 md:border md:border-white/60" : ""}
-          ${dark ? "bg-[#0c0a08]/95 md:bg-[#0c0a08]/60 md:shadow-black/40 border-b border-[#e8c9a0]/15 md:border" : ""}`}
+          ${light ? "bg-[#FFFAF0]/95 desk:bg-[#FFFAF0]/80 desk:shadow-black/10 border-b border-neutral-900/10 desk:border desk:border-white/60" : ""}
+          ${dark ? "bg-[#0c0a08]/95 desk:bg-[#0c0a08]/60 desk:shadow-black/40 border-b border-[#e8c9a0]/15 desk:border" : ""}`}
         >
           <a
             href="#inicio"
@@ -133,15 +138,15 @@ const Navbar = () => {
               width={100}
               height={100}
               src="/logo3.png"
-              className={`transition-all duration-500 ${!scrolled ? "w-9 h-9 md:w-12.5 md:h-12.5" : isCompact ? "w-7 h-7 md:w-8 md:h-8" : "w-8 h-8 md:w-10 md:h-10"}`}
+              className={`transition-all duration-500 ${!scrolled ? "w-9 h-9 desk:w-12.5 desk:h-12.5" : isCompact ? "w-7 h-7 desk:w-8 desk:h-8" : "w-8 h-8 desk:w-10 desk:h-10"}`}
             />
-            <span className={`font-luxury tracking-wide uppercase leading-none transition-all duration-500 ${isCompact ? "text-lg md:text-xl" : "text-lg md:text-3xl"}`}>
+            <span className={`font-luxury tracking-wide uppercase leading-none transition-all duration-500 ${isCompact ? "text-lg desk:text-xl" : "text-lg desk:text-3xl"}`}>
               IMEP
             </span>
           </a>
 
           {/* Links desktop */}
-          <ul className={`hidden md:flex items-center transition-all duration-500 ${isCompact ? "gap-6 lg:gap-7" : "gap-8 lg:gap-10"}`}>
+          <ul className={`hidden desk:flex items-center transition-all duration-500 ${isCompact ? "gap-6 lg:gap-7" : "gap-8 lg:gap-10"}`}>
             {NAV_ITEMS.map((item, i) => {
               const isActive = active === item.id;
               return (
@@ -183,7 +188,7 @@ const Navbar = () => {
             {/* Hamburguesa / X móvil */}
             {/* dos líneas que se cruzan en ✕ al abrir */}
             <button
-              className={`nav-anim flex h-10 items-center gap-2.5 rounded-full border pl-4 pr-3 transition-colors md:hidden ${
+              className={`nav-anim flex h-10 items-center gap-2.5 rounded-full border pl-4 pr-3 transition-colors desk:hidden ${
                 light ? "border-neutral-900/20 text-neutral-900" : "border-[#e8c9a0]/40 text-[#e8c9a0]"
               } ${!scrolled && !menuOpen ? "bg-black/25 backdrop-blur-sm" : ""}`}
               onClick={() => {

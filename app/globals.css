@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+/* Escritorio con mouse (animaciones) vs. celular/tablet (estático). Igual que app/lib/media.ts */
+@custom-variant desk {
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+@custom-variant nodesk {
+  @media not all and (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    @slot;
+  }
+}
+
 @theme {
   --font-luxury: var(--font-luxurious);
   --font-pinyon: var(--font-pinyon);
@@ -621,6 +633,9 @@
   opacity: 0;
   animation: hero-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* esperan a que termine la pantalla de carga (SiteLoader añade .site-ready) */
+html:not(.site-ready) .hero-fade-up { animation-play-state: paused; }
 
 @keyframes hero-fade-up {
   from { opacity: 0; transform: translateY(16px); }

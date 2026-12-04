@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
+import { isDesktop } from "../lib/media";
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const PILARES = [
@@ -34,7 +35,7 @@ const AboutIntro = () => {
   useGSAP(
     () => {
       // En móvil los textos quedan estáticos (sin animación)
-      if (!window.matchMedia("(min-width: 768px)").matches) return;
+      if (!isDesktop()) return;
       gsap
         .timeline({
           scrollTrigger: { trigger: rootRef.current, start: "top 70%" },
@@ -72,7 +73,7 @@ const AboutIntro = () => {
           comunión.
         </p>
 
-        <ul className="mt-14 md:mt-20 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/10">
+        <ul className="mt-14 md:mt-20 grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-white/10">
           {PILARES.map((pilar) => (
             <li
               key={pilar.titulo}
