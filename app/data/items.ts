@@ -1,62 +1,59 @@
-export const items = [
-  { 
-    id: "CH.001", 
-    location: "Maipú / Templo Votivo", 
-    status: "Consagrado", 
-    date: "1974.10.24", 
-    badge: "Santuario",
-    title: "TEMPLO VOTIVO DE MAIPÚ",
-    description: "Construido en honor a la Virgen del Carmen tras la Batalla de Maipú. Su imponente torre de 66 metros domina el horizonte del poniente de Santiago.",
-image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80" 
- },
-  { 
-    id: "CH.002", 
-    location: "Chiloé / Achao", 
-    status: "Patrimonio UNESCO", 
-    date: "1730.04.12", 
-    badge: "Monumento",
-    title: "IGLESIA DE SANTA MARÍA DE ACHAO",
-    description: "La iglesia de madera más antigua de Chile. Construida completamente sin clavos de metal por jesuitas y artesanos chilotes.",
-    image: "https://images.unsplash.com/photo-1519817650390-64a93db51149?auto=format&fit=crop&w=1200&q=80" 
+// ─────────────────────────────────────────────────────────────────────────────
+// IGLESIAS IMEP — se muestran en la sección "Ministerios".
+// `image`: ruta en /public (ej. "/assets/iglesias/pintana.jpg"). Por ahora son
+// fotos provisorias de /assets/church: reemplázalas por las de cada iglesia.
+// `reunion`: horario o dato corto (opcional). `facebook`: enlace (opcional).
+// ─────────────────────────────────────────────────────────────────────────────
+
+export type Ministerio = {
+  id: string;
+  nombre: string;
+  /** Frase corta que acompaña al nombre */
+  lema: string;
+  descripcion: string;
+  /** Cuándo se reúne (opcional) */
+  reunion?: string;
+  facebook?: string;
+  /** Templo aún en construcción */
+  enConstruccion?: boolean;
+  image: string;
+};
+
+export const items: Ministerio[] = [
+  {
+    id: "pintana",
+    nombre: "La Pintana",
+    lema: "IMEP La Pintana",
+    descripcion:
+      "Una congregación hermana que comparte la misma fe y el mismo llamado: llevar el evangelio a su comuna.",
+    facebook: "https://www.facebook.com/imep.pintana",
+    image: "/assets/church/1.jpg",
   },
-  { 
-    id: "CH.003", 
-    location: "Santiago / Centro", 
-    status: "Consagrado", 
-    date: "1618.09.28", 
-    badge: "Histórico",
-    title: "IGLESIA DE SAN FRANCISCO",
-    description: "El edificio en pie más antiguo de la capital. Ha resistido los terremotos más devastadores de la historia de Chile desde el siglo XVII.",
-    image: "https://images.unsplash.com/photo-1543731068-7e0f5beff43a?auto=format&fit=crop&w=1200&q=80" 
+  {
+    id: "granja",
+    nombre: "La Granja",
+    lema: "IMEP La Granja",
+    descripcion:
+      "Hermanos que adoran, oran y sirven juntos, siendo luz para las familias de La Granja.",
+    facebook: "https://www.facebook.com/profile.php?id=61573868724026",
+    image: "/assets/church/2.jpg",
   },
-  { 
-    id: "CH.004", 
-    location: "Atacama / San Pedro", 
-    status: "Monumento Nacional", 
-    date: "1744.11.03", 
-    badge: "Ancestral",
-    title: "IGLESIA DE SAN PEDRO DE ATACAMA",
-    description: "Construida con adobes, algarrobo y techo de paja de coirón con tablillas de cactus cardón. Ícono del desierto más árido del mundo.",
-    image: "https://images.unsplash.com/photo-1515162816999-a0c47dc192f7?auto=format&fit=crop&w=1200&q=80" 
+  {
+    id: "pudahuel",
+    nombre: "Pudahuel",
+    lema: "IMEP Pudahuel",
+    descripcion:
+      "Una iglesia que crece en la Palabra y abre sus puertas a todo el que busca a Dios en Pudahuel.",
+    facebook: "https://www.facebook.com/profile.php?id=61562327573102",
+    image: "/assets/church/3.jpg",
   },
-  { 
-    id: "CH.005", 
-    location: "Santiago / Plaza de Armas", 
-    status: "Consagrado", 
-    date: "1800.03.15", 
-    badge: "Catedral",
-    title: "CATEDRAL METROPOLITANA",
-    description: "Sede de la arquidiócesis de Santiago. Destaca por su majestuoso interior de estilo neoclásico y su rico archivo litúrgico.",
-    image: "https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=1200&q=80" 
-  },
-  { 
-    id: "CH.006", 
-    location: "Valparaíso / Cerro Alegre", 
-    status: "Consagrado", 
-    date: "1869.05.30", 
-    badge: "Patrimonio",
-    title: "IGLESIA DE SAN LUIS GONZAGA",
-    description: "Ubicada entre los pintorescos cerros porteños. Su arquitectura destaca sobre el puerto y el Océano Pacífico.",
-    image: "https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=800&q=80"
+  {
+    id: "huechuraba",
+    nombre: "Huechuraba",
+    lema: "IMEP Huechuraba",
+    descripcion:
+      "Un nuevo templo que se está levantando con fe y esfuerzo. Pronto abrirá sus puertas a la comunidad.",
+    enConstruccion: true,
+    image: "/assets/church/4.jpg",
   },
 ];

@@ -1,122 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
+import { lenisRef } from "../lib/lenis";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
 
-// Costura decorativa: aguja/arco de piedra que asoma entre el fondo claro y la sección oscura.
-// El clip-path (en unidades 0–1 del propio elemento) recorta tanto la textura de piedra
-// como la máscara de "linterna" a la silueta de la curva, sin tocar los lados color crema.
-const SeamArch = () => {
-  const arcRef = useRef<HTMLDivElement>(null);
-  const clipId = "archClipTop";
-  const clipPath =
-    "M0,1 H1 V0.7083 C0.75,0.7083 0.6806,0 0.5,0 C0.3194,0 0.25,0.7083 0,0.7083 Z";
-
-  // Misma lógica de "linterna" que el resto de section-about, pero calculada
-  // localmente para que la máscara quede alineada con este elemento.
-  useEffect(() => {
-    const el = arcRef.current;
-    if (!el) return;
-
-    const handleMove = (e: MouseEvent) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty("--x", `${e.clientX - r.left}px`);
-      el.style.setProperty("--y", `${e.clientY - r.top}px`);
-    };
-
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
-  }, []);
-
-  return (
-    <div
-      ref={arcRef}
-      className="seam-arch relative h-28 w-full overflow-hidden bg-cover bg-center bg-fixed md:h-44"
-      style={{ backgroundImage: "url('/w-bg.jpg')" }}
-    >
-      <svg width="0" height="0" className="absolute">
-        <defs>
-          <clipPath id={clipId} clipPathUnits="objectBoundingBox">
-            <path d={clipPath} />
-          </clipPath>
-        </defs>
-      </svg>
-
-      <div
-        className="absolute inset-0 bg-cover bg-center"
-        style={{
-          backgroundImage: "url('/assets/stone-wall.webp')",
-          clipPath: `url(#${clipId})`,
-        }}
-      />
-
-      <div
-        className="seam-arch-mask pointer-events-none absolute inset-0"
-        style={{ clipPath: `url(#${clipId})` }}
-      />
-    </div>
-  );
-};
-
 const ParallexPhoto = () => {
-  const spotlightRef = useRef<HTMLDivElement>(null);
-
-  // CURSOR PERSONALIZADO Y EFFECTO HOVER
-  useEffect(() => {
-    const overlay = document.querySelector(".img-background") as HTMLElement;
-    gsap.set(".cursor-custom", { opacity: 0 });
-
-    const xTo = gsap.quickTo(".cursor-custom", "x", {
-      duration: 0.35,
-      ease: "power3",
-    });
-    const yTo = gsap.quickTo(".cursor-custom", "y", {
-      duration: 0.35,
-      ease: "power3",
-    });
-
-    const moveCursor = (e: MouseEvent) => {
-      xTo(e.clientX);
-      yTo(e.clientY);
-      if (overlay) {
-        const r = overlay.getBoundingClientRect();
-        overlay.style.setProperty("--x", `${e.clientX - r.left}px`);
-        overlay.style.setProperty("--y", `${e.clientY - r.top}px`);
-      }
-    };
-
-    const onEnter = () =>
-      gsap.to(".cursor-custom", { opacity: 1, duration: 0.3 });
-    const onLeave = () =>
-      gsap.to(".cursor-custom", { opacity: 0, duration: 0.3 });
-    const sec = document.querySelector(".img-background");
-
-    sec?.addEventListener("mouseenter", onEnter);
-    sec?.addEventListener("mouseleave", onLeave);
-    window.addEventListener("mousemove", moveCursor);
-
-    return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      sec?.removeEventListener("mouseenter", onEnter);
-      sec?.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
   // SCROLL & ANIMACIONES GSAP
   useEffect(() => {
-    const lenis = new Lenis();
-    lenis.on("scroll", ScrollTrigger.update);
-    const tickerCallback = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tickerCallback);
-    gsap.ticker.lagSmoothing(0);
+    // (El scroll suave lo maneja el Lenis único de page.tsx)
 
     // Creamos un contexto limpio de GSAP
     const ctx = gsap.context(() => {
@@ -151,7 +47,7 @@ const ParallexPhoto = () => {
           if (isDesktop) {
             const finalImgW = window.innerWidth * 0.8;
             const finalImgH = window.innerHeight * 0.8;
-            const initialH1Scale = 400 / finalImgW;
+            const initialH1Scale = 0.92; // el título entra con un leve zoom
 
             const copyStart = { x: 50, y: 40 };
             const copyEnd = { x: 0, y: 0 };
@@ -192,22 +88,55 @@ const ParallexPhoto = () => {
             const setCopyX = gsap.quickSetter(".hero-copy", "x", "px");
             const setCopyY = gsap.quickSetter(".hero-copy", "y", "px");
             const setCopyOp = gsap.quickSetter(".hero-copy", "opacity");
+            const setShadeOp = gsap.quickSetter(".hero-img-shade", "opacity");
+            const setIntroOp = gsap.quickSetter(".parallex-intro", "opacity");
+            const setIntroX = gsap.quickSetter(".parallex-intro", "x", "px");
+            const setIntroROp = gsap.quickSetter(".parallex-intro-r", "opacity");
+            const setIntroRX = gsap.quickSetter(".parallex-intro-r", "x", "px");
+
+            gsap.set(".hero-img-shade", { opacity: 0 });
+            let finished = false;
+
+            // Al terminar, se quita el pin: así al volver a subir no hay
+            // un tramo de scroll "pegado". Compensamos la altura que desaparece
+            // para que la página no salte.
+            const unpin = (self: ScrollTrigger) => {
+              const removed = self.end - self.start;
+              self.kill();
+              const y = window.scrollY - removed;
+              if (lenisRef.current) lenisRef.current.scrollTo(y, { immediate: true, force: true });
+              else window.scrollTo(0, y);
+              ScrollTrigger.refresh();
+            };
 
             ScrollTrigger.create({
               trigger: ".hero-parallex",
               start: "top top",
+              onLeave: (self) => unpin(self),
               end: `+=${window.innerHeight * 1.5}`,
               pin: true,
               scrub: true,
               pinSpacing: true,
               invalidateOnRefresh: true, // Evita reseteos en resize/scroll back
-              onUpdate: ({ progress: p }) => {
-                const copyP = Math.max(0, Math.min((p - 0.05) / 0.45, 1));
+              onUpdate: ({ progress }) => {
+                // Una vez agrandada, queda así: al volver hacia arriba no se achica
+                if (finished) return;
+                if (progress >= 0.9) finished = true;
+                const p = finished ? 1 : progress;
+
+                // Intro: se desvanece y se corre a la izquierda al empezar
+                const introP = Math.max(0, Math.min(p / 0.2, 1));
+                setIntroOp(1 - introP);
+                setIntroX(-60 * introP);
+                setIntroROp(1 - introP);
+                setIntroRX(60 * introP);
+
+                const copyP = Math.max(0, Math.min((p - 0.62) / 0.28, 1));
                 setCopyX(gsap.utils.interpolate(copyStart.x, copyEnd.x, copyP));
                 setCopyY(gsap.utils.interpolate(copyStart.y, copyEnd.y, copyP));
                 setCopyOp(copyP);
 
-                const wordP = Math.max(0, Math.min((p - 0.05) / 0.35, 1));
+                const wordP = Math.max(0, Math.min((p - 0.62) / 0.28, 1));
                 heroCopySplit.words.forEach((word, i) => {
                   const wOpacity = Math.max(
                     0,
@@ -216,8 +145,9 @@ const ParallexPhoto = () => {
                   gsap.set(word, { opacity: wOpacity });
                 });
 
-                const h1P = Math.max(0, Math.min((p - 0.2) / 0.45, 1));
+                const h1P = Math.max(0, Math.min((p - 0.45) / 0.22, 1));
                 setH1ContainerOp(h1P);
+                setShadeOp(h1P);
 
                 titleHeroSplit.words.forEach((word, i) => {
                   const wOpacity = Math.max(
@@ -230,11 +160,11 @@ const ParallexPhoto = () => {
                   gsap.set(word, { opacity: wOpacity });
                 });
 
-                const imgP = Math.max(0, Math.min((p - 0.65) / 0.35, 1));
+                const imgP = Math.max(0, Math.min((p - 0.1) / 0.4, 1));
                 setImgW(gsap.utils.interpolate(400, finalImgW, imgP));
                 setImgH(gsap.utils.interpolate(400, finalImgH, imgP));
                 setImgR(gsap.utils.interpolate(0, 10, imgP));
-                setH1Scale(gsap.utils.interpolate(initialH1Scale, 1, imgP));
+                setH1Scale(gsap.utils.interpolate(initialH1Scale, 1, h1P));
               },
             });
           }
@@ -272,9 +202,16 @@ const ParallexPhoto = () => {
               pin: false,
               pinSpacing: false,
               invalidateOnRefresh: false, // Evita reseteos en resize/scroll back
-              onUpdate: ({ progress: p }) => {
+              onUpdate: (self) => {
                 // 1. La imagen se agranda de INMEDIATO (de p = 0 a p = 0.8)
-                const imgP = Math.max(0, Math.min(p / 0.8, 1));
+                const imgP = Math.max(0, Math.min(self.progress / 0.8, 1));
+                // Una vez agrandada, queda así y deja de escuchar el scroll
+                if (imgP >= 1) {
+                  setImgW(finalImgW);
+                  setImgH(finalImgH);
+                  self.kill();
+                  return;
+                }
                 setImgW(gsap.utils.interpolate(280, finalImgW, imgP));
                 setImgH(gsap.utils.interpolate(280, finalImgH, imgP));
               },
@@ -282,102 +219,11 @@ const ParallexPhoto = () => {
           }
         },
       );
-
-      // ── ABOUT SECTION PARALLAX ─────────────────────────────────────────────
-      const aboutImgCols = [
-        { selector: ".about-img-wrapper:nth-child(1)", y: -40 },
-        { selector: ".about-img-wrapper:nth-child(2)", y: -20 },
-        { selector: ".about-img-wrapper:nth-child(3)", y: -30 },
-        { selector: ".about-img-wrapper:nth-child(4)", y: -50 },
-      ];
-
-      aboutImgCols.forEach(({ selector, y }) => {
-        gsap.to(selector, {
-          y,
-          scrollTrigger: {
-            trigger: ".about-parallex",
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      });
     });
-
-    // ── SPOTLIGHT EFFECT ─────────────────────────────────────────────────────
-    const aboutSection = document.querySelector(".section-about");
-    const spotlight = spotlightRef.current;
-    let cleanupSpotlight = () => {};
-
-    if (aboutSection && spotlight) {
-      gsap.set(spotlight, {
-        xPercent: -50,
-        yPercent: -50,
-        opacity: 0,
-        scale: 1,
-      });
-
-      const xTo = gsap.quickTo(spotlight, "x", {
-        duration: 0.2,
-        ease: "power2.out",
-      });
-      const yTo = gsap.quickTo(spotlight, "y", {
-        duration: 0.2,
-        ease: "power2.out",
-      });
-
-      const handleMouseMove = (e: Event) => {
-        const mouseEvent = e as MouseEvent;
-        xTo(mouseEvent.clientX);
-        yTo(mouseEvent.clientY);
-      };
-
-      const handleMouseEnter = () => {
-        gsap.to(spotlight, { opacity: 1, duration: 0.4, ease: "power2.out" });
-      };
-
-      const handleMouseLeave = () => {
-        gsap.to(spotlight, { opacity: 0, duration: 0.4, ease: "power2.out" });
-      };
-
-      aboutSection.addEventListener("mousemove", handleMouseMove);
-      aboutSection.addEventListener("mouseenter", handleMouseEnter);
-      aboutSection.addEventListener("mouseleave", handleMouseLeave);
-
-      const images = aboutSection.querySelectorAll(".about-img-wrapper");
-      const imgHandlers: Array<{
-        img: Element;
-        enter: () => void;
-        leave: () => void;
-      }> = [];
-
-      images.forEach((img) => {
-        const enter = () => gsap.to(spotlight, { scale: 1.4, duration: 0.3 });
-        const leave = () => gsap.to(spotlight, { scale: 1, duration: 0.3 });
-
-        img.addEventListener("mouseenter", enter);
-        img.addEventListener("mouseleave", leave);
-        imgHandlers.push({ img, enter, leave });
-      });
-
-      cleanupSpotlight = () => {
-        aboutSection.removeEventListener("mousemove", handleMouseMove);
-        aboutSection.removeEventListener("mouseenter", handleMouseEnter);
-        aboutSection.removeEventListener("mouseleave", handleMouseLeave);
-        imgHandlers.forEach(({ img, enter, leave }) => {
-          img.removeEventListener("mouseenter", enter);
-          img.removeEventListener("mouseleave", leave);
-        });
-        gsap.killTweensOf(spotlight);
-      };
-    }
 
     // CLEANUP GENERAL
     return () => {
-      cleanupSpotlight();
-      gsap.ticker.remove(tickerCallback);
       ctx.revert(); // Revierte automáticament SplitText, MatchMedia y ScrollTriggers sin dejar basura
-      lenis.destroy();
     };
   }, []);
 
@@ -386,21 +232,51 @@ const ParallexPhoto = () => {
       className="relative w-full bg-cover bg-center bg-fixed"
       style={{ backgroundImage: "url('/w-bg.jpg')" }}
     >
-      {/* Ref del Spotlight */}
-      <div
-        ref={spotlightRef}
-        className="spotlight-beam pointer-events-none fixed top-0 left-0"
-      />
-
       {/* Desktop Section */}
       <section className="hero-parallex section-parallex hidden md:block">
+        {/* Encabezado que se ve antes de que la foto crezca */}
+        <div
+          className="parallex-intro pointer-events-none absolute inset-y-0 left-0 z-1
+          right-[calc(50%+200px+3.5rem)] hidden lg:flex flex-col justify-center items-end text-right"
+        >
+          <p className="font-pinyon text-4xl xl:text-5xl text-red-800/90 leading-none">
+            Nuestro templo
+          </p>
+          <h2 className="font-luxury text-xl xl:text-3xl text-[#3b2f25] mt-3 leading-snug">
+            Un lugar para crecer, servir
+            <br />y vivir en comunión
+          </h2>
+          <span className="mt-6 block h-px w-16 bg-linear-to-r from-transparent to-[#3b2f25]/60" />
+        </div>
+
+        {/* Espejo a la derecha para equilibrar */}
+        <div
+          className="parallex-intro-r pointer-events-none absolute inset-y-0 right-0 z-1
+          left-[calc(50%+200px+3.5rem)] hidden lg:flex flex-col justify-center items-start text-left"
+        >
+          <p className="font-pinyon text-4xl xl:text-5xl text-red-800/90 leading-none">
+            Te esperamos
+          </p>
+          <p className="font-luxury text-xl xl:text-3xl text-[#3b2f25] mt-3 leading-snug">
+            Iglesia misión evangélica
+            <br />
+            pentecostal
+          </p>
+          <p className="mt-2 text-[11px] tracking-[0.3em] uppercase text-[#3b2f25]/60">
+            El Bosque · Santiago
+          </p>
+          <span className="mt-6 block h-px w-16 bg-linear-to-l from-transparent to-[#3b2f25]/60" />
+        </div>
+
         <div className="hero-img">
           <Image
             src="/assets/img/1.jpg"
-            alt=""
+            alt="Templo Imep Central"
             fill
             className="object-cover rounded-2xl"
           />
+          {/* Degradado para que el texto se lea sobre cualquier foto */}
+          <div className="hero-img-shade" />
           <div className="hero-header">
             <h1 className="h1-parallex font-luxury">Templo Imep Central</h1>
           </div>
@@ -437,77 +313,6 @@ const ParallexPhoto = () => {
         </div>
       </section>
 
-      <div className="cursor-custom" />
-
-      <div className="relative overflow-hidden">
-        <section className="about-parallex section-parallex section-about img-background">
-          <SeamArch />
-
-          <div className="about-header z-10">
-            <h3 className="about-subtitle font-luxury">
-              Un lugar para crecer en la palabra, servir con amor y vivir en
-              comunión.
-            </h3>
-            <h3 className="about-title font-luxury">
-              Iglesia misión evangélica pentecostal, fundada en xxx, con la
-              visión de ser un templo de adoración, enseñanza y comunión para la
-              gloria de Dios.
-            </h3>
-            <p className="about-description font-luxury">
-              Llevando el mensaje de fe, esperanza y transformación a las
-              familias de nuestra comunidad.
-            </p>
-          </div>
-
-          <div className="about-imgs-col">
-            <div className="about-img-wrapper" id="about-imgs-col-1">
-              <Image
-                src="/assets/img/2.jpg"
-                alt=""
-                width={300}
-                height={350}
-                className="img"
-              />
-            </div>
-            <div className="about-img-wrapper">
-              <Image
-                src="/assets/img/3.jpg"
-                alt=""
-                width={300}
-                height={400}
-                className="img"
-              />
-            </div>
-            <div className="about-img-wrapper">
-              <Image
-                src="/assets/img/4.jpg"
-                alt=""
-                width={300}
-                height={500}
-                className="img"
-              />
-            </div>
-            <div className="about-img-wrapper">
-              <Image
-                src="/assets/img/5.jpg"
-                alt=""
-                width={300}
-                height={300}
-                className="img"
-              />
-            </div>
-            <div className="about-img-wrapper">
-              <Image
-                src="/assets/img/5.jpg"
-                alt=""
-                width={300}
-                height={300}
-                className="img"
-              />
-            </div>
-          </div>
-        </section>
-      </div>
     </main>
   );
 };

@@ -2,11 +2,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import Image from "next/image";
-
-const NAV_ITEMS = [
-  { id: 1, title: "Home", url: "/" },
-  { id: 2, title: "Nosotros", url: "/" },
-];
+import { NAV_ITEMS } from "../data/nav";
 
 interface MobileMenuProps {
   open: boolean;
@@ -61,7 +57,7 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
       <div
         ref={panelRef}
         onClick={(e) => e.stopPropagation()}
-        className="w-full  h-[50vh] max-w-sm rounded-2xl
+        className="w-full  max-w-sm rounded-2xl
          bg-white/10 backdrop-blur-2xl border   border-white/15 shadow-2xl overflow-hidden "
       >
         {/* Header */}
@@ -80,7 +76,7 @@ const MobileMenu = ({ open, onClose }: MobileMenuProps) => {
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
-              href={item.url}
+              href={`#${item.id}`}
               onClick={onClose}
               className="w-full text-center font-luxury  text-stone-100 text-xl tracking-[0.2em] uppercase py-4 border-b border-white/10 last:border-none hover:text-white hover:tracking-[0.3em] transition-all duration-300 [text-shadow:0_2px_12px_rgba(255,255,255,0.15)]"
             >

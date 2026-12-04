@@ -9,29 +9,37 @@ import { TileLayer } from 'react-leaflet/TileLayer'
 import { Marker } from 'react-leaflet/Marker'
 import { Popup } from 'react-leaflet/Popup'
 
-delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+import { IGLESIA } from '../data/horarios'
+
+const IGLESIA_COORDS = IGLESIA.coords
+
+// Marcador propio: logo de IMEP con anillo dorado y pulso
+const logoIcon = L.divIcon({
+  className: '', // sin el fondo blanco por defecto de Leaflet
+  iconSize: [48, 48],
+  iconAnchor: [24, 24],
+  popupAnchor: [0, -26],
+  html: `
+    <span style="position:relative;display:block;width:48px;height:48px">
+      <span class="animate-ping" style="position:absolute;inset:0;border-radius:9999px;background:rgba(232,201,160,.45)"></span>
+      <img src="/logo3.png" alt="" style="position:relative;width:48px;height:48px;border-radius:9999px;border:2px solid #e8c9a0;box-shadow:0 4px 14px rgba(0,0,0,.5)" />
+    </span>`,
 })
 
 const MapView = () => {
   return (
     <MapContainer
-      center={[-33.5821853, -70.6739371]}
+      center={IGLESIA_COORDS}
       zoom={16}
-      scrollWheelZoom={true}
-      style={{ height: '100%', width: '100%' }}
+      scrollWheelZoom={false} // no atrapa el scroll de la página
+      style={{ height: '100%', width: '100%', background: '#111' }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <Marker position={[-33.5821853, -70.6739371]}>
-        <Popup>
-          Pje. Volcán Tronador 859, El Bosque
-        </Popup>
+      <Marker position={IGLESIA_COORDS} icon={logoIcon}>
+        <Popup>{IGLESIA.direccion}</Popup>
       </Marker>
     </MapContainer>
   )

@@ -3,7 +3,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger, SplitText } from "gsap/all";
-import Lenis from "lenis";
 import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -195,8 +194,19 @@ const SecondSection = () => {
       }
     };
 
-    const onEnter = () => gsap.to(".cursor", { opacity: 1, duration: 0.3 });
-    const onLeave = () => gsap.to(".cursor", { opacity: 0, duration: 0.3 });
+    // La luz solo se abre con el cursor DENTRO de la sección (antes se
+    // asomaba desde "Quiénes somos" y quedaba cortada en el borde).
+    const lamp = { r: 0 };
+    const setRadius = () => overlay?.style.setProperty("--r", `${lamp.r}px`);
+
+    const onEnter = () => {
+      gsap.to(".cursor", { opacity: 1, duration: 0.3 });
+      gsap.to(lamp, { r: 240, duration: 0.5, ease: "power2.out", onUpdate: setRadius });
+    };
+    const onLeave = () => {
+      gsap.to(".cursor", { opacity: 0, duration: 0.3 });
+      gsap.to(lamp, { r: 0, duration: 0.4, ease: "power2.in", onUpdate: setRadius });
+    };
     const sec = document.querySelector(".img-overlay");
 
     sec?.addEventListener("mouseenter", onEnter);
@@ -207,23 +217,12 @@ const SecondSection = () => {
       window.removeEventListener("mousemove", moveCursor);
       sec?.removeEventListener("mouseenter", onEnter);
       sec?.removeEventListener("mouseleave", onLeave);
+      gsap.killTweensOf(lamp);
     };
   }, []);
 
-  // ── Lenis + SplitText ────────────────────────────────────────────────────
+  // ── SplitText (el scroll suave lo maneja el Lenis único de page.tsx) ──
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 0.5,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const tickerCallback = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tickerCallback);
-    gsap.ticker.lagSmoothing(0);
-
     let split: { revert: () => void } | null = null;
 
     if (window.innerWidth >= 768) {
@@ -252,9 +251,7 @@ const SecondSection = () => {
     }
 
     return () => {
-      gsap.ticker.remove(tickerCallback);
       split?.revert();
-      lenis.destroy();
     };
   }, []);
 

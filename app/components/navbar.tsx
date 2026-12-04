@@ -1,80 +1,199 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import MobileMenu from "./MobileMenu";
+import { NAV_ITEMS, type NavId } from "../data/nav";
 
-const NAV_ITEMS = [
-  { id: 1, title: "Inicio", url: "/" },
-  { id: 2, title: "Nosotros", url: "/" },
-  { id: 3, title: "Ministerios", url: "/" },
-  { id: 4, title: "Contacto", url: "/" },
-];
+gsap.registerPlugin(useGSAP);
 
 const Navbar = () => {
+  const navRef = useRef<HTMLElement>(null);
+  // Una barra por link: se llena mientras recorres esa sección
+  const progressRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Al bajar la cápsula se compacta (no desaparece); al subir vuelve a su tamaño
+  const [compact, setCompact] = useState(false);
+  const [active, setActive] = useState<NavId>("inicio");
+  // Tema según el fondo de la sección que está debajo del navbar
+  const [theme, setTheme] = useState<"light" | "dark">("dark");
 
+  // Cápsula al hacer scroll + compactar al bajar / expandir al subir
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    let lastY = window.scrollY;
+
+    // Busca la sección con data-nav-theme que está justo bajo la cápsula
+    const detectTheme = () => {
+      const els = document.elementsFromPoint(window.innerWidth / 2, 40);
+      for (const el of els) {
+        if (navRef.current?.contains(el)) continue;
+        const sec = el.closest<HTMLElement>("[data-nav-theme]");
+        if (sec) {
+          setTheme(sec.dataset.navTheme === "light" ? "light" : "dark");
+          return;
+        }
+      }
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    }
+
+    const handleScroll = () => {
+      const y = window.scrollY;
+      // Progreso por sección (directo al DOM, sin re-render). Cada link va
+      // desde el inicio de su sección hasta el inicio de la siguiente; el
+      // último, hasta el final de la página.
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const starts = NAV_ITEMS.map(({ id }) => {
+        const el = document.getElementById(id);
+        return el ? el.getBoundingClientRect().top + y : 0;
+      });
+      NAV_ITEMS.forEach((_, i) => {
+        const bar = progressRefs.current[i];
+        if (!bar) return;
+        const start = i === 0 ? 0 : Math.min(starts[i], max);
+        const end = i === NAV_ITEMS.length - 1 ? max : Math.min(starts[i + 1], max);
+        const p = end > start ? (y - start) / (end - start) : y >= end ? 1 : 0;
+        bar.style.transform = `scaleX(${Math.max(0, Math.min(p, 1))})`;
+      });
+      setScrolled(y > 50);
+      detectTheme();
+      if (Math.abs(y - lastY) > 6) {
+        setCompact(y > lastY && y > 300);
+        lastY = y;
+      }
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Sección activa
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id as NavId);
+        });
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  // Entrada escalonada
+  useGSAP(
+    () => {
+      gsap.from(".nav-anim", {
+        y: -24,
+        opacity: 0,
+        duration: 0.8,
+        ease: "power3.out",
+        stagger: 0.08,
+        delay: 0.4,
+      });
+    },
+    { scope: navRef },
+  );
+
+  const isCompact = compact && !menuOpen;
+  const light = scrolled && theme === "light";
+  const dark = scrolled && theme === "dark";
 
   return (
     <>
       <nav
-        className={`fixed top-0 left-0 w-full z-50
-        flex items-center justify-between px-6 md:px-10 py-3 md:py-2
-        transition-all duration-300
-        ${scrolled ? "bg-[#FFFAF0]/95 backdrop-blur-md shadow-md" : "bg-transparent"}`}
+        ref={navRef}
+        className="fixed top-0 left-0 w-full z-50 px-3 md:px-6"
       >
-        <div className={`flex items-center gap-2 transition-colors duration-300 ${scrolled ? "text-neutral-900" : "text-white"}`}>
-          <Image alt="IMEP logo" width={100} height={100} src="/logo3.png"
-            className="w-9 h-9 md:w-12.5 md:h-12.5" />
-          <h2 className="text-lg md:text-3xl font-semibold tracking-normal uppercase leading-none">
-            IMEP
-          </h2>
-        </div>
-
-        {/* Links desktop */}
-        <ul className="hidden md:flex items-center gap-8 md:gap-10">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.id}>
-              <a href={item.url}
-                className={`font-sans text-sm md:text-lg tracking-widest uppercase
-                transition-colors duration-300
-                ${scrolled
-                  ? "text-neutral-700 hover:text-red-600"
-                  : "text-stone-200 hover:text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]"
-                }`}>
-                {item.title}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        {/* Hamburguesa / X móvil */}
-        <button
-          className={`md:hidden transition-colors ${scrolled ? "text-neutral-800/80 hover:text-neutral-900" : "text-white/80 hover:text-white"}`}
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+        <div
+          className={`relative mx-auto flex items-center justify-between
+          transition-all duration-500 ease-out
+          ${scrolled
+            ? `rounded-full backdrop-blur-md shadow-lg ${isCompact ? "max-w-3xl mt-2 px-3 md:px-5 py-0.5" : "max-w-5xl mt-3 px-4 md:px-6 py-1.5"}`
+            : "max-w-full mt-0 rounded-none px-3 md:px-4 py-3 md:py-2 bg-transparent border border-transparent"}
+          ${light ? "bg-[#FFFAF0]/80 shadow-black/10 border border-white/60" : ""}
+          ${dark ? "bg-[#0c0a08]/60 shadow-black/40 border border-[#e8c9a0]/15" : ""}`}
         >
-          {menuOpen ? (
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          ) : (
-            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          )}
-        </button>
+          <a
+            href="#inicio"
+            className={`nav-anim flex items-center gap-2 transition-colors duration-300 ${light ? "text-neutral-900" : "text-white"}`}
+          >
+            <Image
+              alt="IMEP logo"
+              width={100}
+              height={100}
+              src="/logo3.png"
+              className={`transition-all duration-500 ${!scrolled ? "w-9 h-9 md:w-12.5 md:h-12.5" : isCompact ? "w-7 h-7 md:w-8 md:h-8" : "w-8 h-8 md:w-10 md:h-10"}`}
+            />
+            <span className={`font-luxury tracking-wide uppercase leading-none transition-all duration-500 ${isCompact ? "text-lg md:text-xl" : "text-lg md:text-3xl"}`}>
+              IMEP
+            </span>
+          </a>
+
+          {/* Links desktop */}
+          <ul className={`hidden md:flex items-center transition-all duration-500 ${isCompact ? "gap-6 lg:gap-7" : "gap-8 lg:gap-10"}`}>
+            {NAV_ITEMS.map((item, i) => {
+              const isActive = active === item.id;
+              return (
+                <li key={item.id} className="nav-anim">
+                  <a
+                    href={`#${item.id}`}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`group relative inline-block py-1 font-luxury tracking-[0.2em] uppercase
+                    transition-all duration-300
+                    ${isCompact ? "text-sm lg:text-base" : "text-base lg:text-lg"}
+                    ${light
+                      ? isActive ? "text-red-700" : "text-neutral-700 hover:text-red-700"
+                      : dark
+                        ? isActive ? "text-[#e8c9a0]" : "text-stone-300 hover:text-[#e8c9a0]"
+                        : "text-stone-200 hover:text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.6)]"
+                    }`}
+                  >
+                    {item.title}
+                    {/* Pista + progreso de la sección */}
+                    <span
+                      className={`absolute left-0 -bottom-0.5 h-px w-full overflow-hidden transition-colors duration-300
+                      ${scrolled ? (light ? "bg-neutral-900/10" : "bg-white/15") : "bg-transparent"}`}
+                    >
+                      <span
+                        ref={(el) => {
+                          progressRefs.current[i] = el;
+                        }}
+                        className="block h-full w-full origin-left bg-current"
+                        style={{ transform: "scaleX(0)" }}
+                      />
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="flex items-center gap-3">
+            {/* Hamburguesa / X móvil */}
+            <button
+              className={`nav-anim md:hidden transition-colors ${light ? "text-neutral-800/80 hover:text-neutral-900" : "text-white/80 hover:text-white"}`}
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            >
+              {menuOpen ? (
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+                </svg>
+              ) : (
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <line x1="3" y1="6" x2="21" y2="6" />
+                  <line x1="3" y1="12" x2="21" y2="12" />
+                  <line x1="3" y1="18" x2="21" y2="18" />
+                </svg>
+              )}
+            </button>
+          </div>
+        </div>
       </nav>
 
       <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />

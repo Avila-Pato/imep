@@ -12,6 +12,9 @@ import ArrowDecorative from "./components/ArrowDecorative";
 import ThirdSection from "./sections/ThirdSection";
 import FourthSection from "./sections/FourthSection";
 import FifthSection from "./sections/FifthSection";
+import AboutIntro from "./sections/AboutIntro";
+import { lenisRef } from "./lib/lenis";
+import { HeroParticles, HeroScrollHint, HeroVerse } from "./components/HeroExtras";
 
 gsap.registerPlugin(SplitText);
 gsap.registerPlugin(ScrollTrigger);
@@ -65,7 +68,10 @@ export default function Home() {
       duration: 1.5,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // https://www.desmos.com/calculator/brs54l4xou
       smoothWheel: true,
+      anchors: true, // links "#seccion" del navbar con scroll suave
   })
+
+  lenisRef.current = lenis
 
   //actalizar scrolltriger cuando Lenis haga scroll
   lenis.on("scroll", ScrollTrigger.update)
@@ -84,16 +90,20 @@ export default function Home() {
   return () => {
     gsap.ticker.remove(update)
     lenis.destroy()
+    lenisRef.current = null
   }
 
     }, [])
 
   return (
     <>
-    <main className="scene  w-full relative  h-[80vh] md:h-screen overflow-hidden bg-[url('/assets/landscape2.png')] bg-no-repeat bg-cover">
+    <main id="inicio" data-nav-theme="dark" className="scene  w-full relative  h-[80vh] md:h-screen overflow-hidden bg-[url('/assets/landscape2.png')] bg-no-repeat bg-cover">
       {/* Gradiente inferior que fusiona con la sección siguiente */}
       <div className="absolute bottom-0 left-0 right-0 h-48 pointer-events-none z-30" style={{ background: "linear-gradient(to bottom, transparent, black)" }} />
       <Navbar />
+      <HeroParticles />
+      <HeroScrollHint />
+      <HeroVerse />
 
       <section className="w-full h-full  flex justify-center items-center text-center
        md:translate-y-32 
@@ -164,16 +174,24 @@ export default function Home() {
         </div>
       </div>
     </main>
+    {/* ── Quiénes somos (responde a la pregunta del hero) ──────────── */}
+    <AboutIntro />
     {/* ── Segunda sección ───────────────────────────────────────────── */}
-    <SecondSection />
+    <div data-nav-theme="dark">
+      <SecondSection />
+    </div>
     {/* ──── Flecha decorativa ───────────────────────────────────────── */}
       <ArrowDecorative />
       {/* ── Tercera sección ──────────────────────────────────────────── */}
-      <ThirdSection />
+      <div id="templo" data-nav-theme="light">
+        <ThirdSection />
+      </div>
       {/* ──── Cuarta sección ───────────────────────────────────────── */}
       <FifthSection />
       {/* ─── Quinta sección ───────────────────────────────────────── */}
-      <FourthSection />
+      <div id="ministerios" data-nav-theme="dark">
+        <FourthSection />
+      </div>
       {/* Seccion del MAPA */}
     </>
   );

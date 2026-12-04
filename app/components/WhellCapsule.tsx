@@ -2,10 +2,10 @@ import React from "react";
 import Image from "next/image";
 import { items } from "../data/items";
 
-const WhellCapsule = ({ rotation = 0, activeIndex = 0 }) => {
-  const radius = 160; 
+const WhellCapsule = ({ rotation = 0 }: { rotation?: number }) => {
+  const radius = 140;
   const dotsRadius = 50; // Radio exacto del anillo de botones
-  const ticksRadius = 180; // Radio de las muecas
+  const ticksRadius = 185; // Radio de las muecas
 
   const dotsOffsetAngle = 130; // Ángulo de desplazamiento del anillo de botones
   const cardsOffsetAngle = 130; // Ángulo de desplazamiento de las tarjetas
@@ -50,8 +50,11 @@ const WhellCapsule = ({ rotation = 0, activeIndex = 0 }) => {
               cx="361"
               cy="361"
               r="361"
-              fill="#C7C8A3"
-              fillOpacity="0.3"
+              fill="#e8c9a0"
+              fillOpacity="0.12"
+              stroke="#e8c9a0"
+              strokeOpacity="0.35"
+              strokeWidth="2"
             />
             </g>
           </svg>
@@ -88,36 +91,34 @@ const WhellCapsule = ({ rotation = 0, activeIndex = 0 }) => {
                       transform: `translate(${tickX.toFixed(3)}px, ${tickY.toFixed(3)}px) rotate(${tickAngle.toFixed(3)}deg)`,
                     }}
                   >
-                    <div className="h-1 w-4 rounded-full bg-black/40 shadow-xs" />
+                    <div className="h-px w-4 rounded-full bg-[#e8c9a0]/60" />
                   </div>
                   {/* Tarjetas */}
                   <div
-                    className="absolute flex items-center font-mono text-white/90"
+                    className="absolute flex items-center font-luxury text-white/90"
                     style={{
                       transform: `translate(${x.toFixed(3)}px, ${y.toFixed(3)}px) rotate(${cardAngle.toFixed(3)}deg)`,
                       transformOrigin: "center center",
                     }}
                   >
-                    <div className="flex rotate-180 items-center">
-                      <div className="relative h-8 w-12 shrink-0 overflow-hidden rounded border border-white/30 shadow-md">
+                    {/* Título arriba, foto debajo (centrados) */}
+                    <div className="flex rotate-180 flex-col items-center gap-1.5">
+                      <div className="flex flex-col items-center whitespace-nowrap text-center leading-tight drop-shadow-md">
+                        <span className="text-[11px] tracking-[0.15em] uppercase text-white">
+                          {item.nombre}
+                        </span>
+                        <span className="text-[7px] tracking-wider text-[#e8c9a0]/80">
+                          {item.enConstruccion ? "Próximamente" : item.reunion ?? "IMEP"}
+                        </span>
+                      </div>
+                      <div className="relative h-9 w-14 shrink-0 overflow-hidden rounded border border-[#e8c9a0]/40 shadow-md">
                         <Image
                           src={item.image}
-                          alt={item.location}
+                          alt={item.nombre}
                           fill
-                          className="bg-fixed bg-cover"
+                          sizes="56px"
+                          className="object-cover"
                         />
-                      </div>
-
-                      <div className="absolute translate-x-12.5 flex flex-col text-right text-[10px] leading-tight drop-shadow-md w-full">
-                        <span className="font-semibold tracking-wider text-white">
-                          {item.location}
-                        </span>
-                        <span className="text-[4px] text-slate-300">
-                          {item.status}
-                        </span>
-                        <span className="text-[6px] text-slate-400">
-                          {item.date}
-                        </span>
                       </div>
                     </div>
                   </div>
@@ -129,8 +130,8 @@ const WhellCapsule = ({ rotation = 0, activeIndex = 0 }) => {
                       transform: `translate(${dotX.toFixed(3)}px, ${dotY.toFixed(3)}px)`,
                     }}
                   >
-                    <div className="flex h-3 w-3 items-center justify-center rounded-full border-[2.5px] border-black/40 bg-black/20 backdrop-blur-xs">
-                      <span className="h-2 w-2 rounded-full bg-white/70" />
+                    <div className="flex h-3 w-3 items-center justify-center rounded-full border border-[#e8c9a0]/40 bg-black/30">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white/60" />
                     </div>
                   </div>
                 </React.Fragment>
@@ -139,7 +140,7 @@ const WhellCapsule = ({ rotation = 0, activeIndex = 0 }) => {
           </div>
         </div>
 
-        {/* 2. 🟢 PUNTO VERDE FIJO (ESTÁTICO) */}
+        {/* 2. PUNTO DORADO FIJO (ESTÁTICO) */}
         {/* Queda afuera del div con "rotate", por ende NUNCA se esconderá ni se moverá de su lugar */}
         <div
           className="pointer-events-none absolute flex items-center justify-center z-20"
@@ -147,8 +148,8 @@ const WhellCapsule = ({ rotation = 0, activeIndex = 0 }) => {
             transform: `translate(${activeDotX.toFixed(3)}px, ${activeDotY.toFixed(3)}px)`,
           }}
         >
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-lime-500/20 shadow-[0_0_15px_#a3e635] ring-1 ring-lime-400/60">
-            <span className="h-4 w-4 rounded-full bg-lime-400 shadow-[0_0_8px_#a3e635]" />
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-[#e8c9a0]/20 shadow-[0_0_15px_#e8c9a0] ring-1 ring-[#e8c9a0]/60">
+            <span className="h-3.5 w-3.5 rounded-full bg-[#e8c9a0] shadow-[0_0_8px_#e8c9a0]" />
           </div>
         </div>
 
