@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import { DESKTOP_QUERY } from "./lib/media";
 
 
 
@@ -35,11 +36,12 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
 
     >
       <head>
-        {/* Pantalla de carga solo la primera visita: si ya se vio, se oculta antes de pintar.
+        {/* Pantalla de carga solo en escritorio y solo la primera visita: en celular/tablet
+            o si ya se vio, se oculta antes de pintar.
             Para volver a verla: abrir el sitio con ?intro (ej. localhost:3000/?intro) */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(/[?&]intro(=|&|$)/.test(location.search))localStorage.removeItem("imep-intro-seen");else if(localStorage.getItem("imep-intro-seen"))document.documentElement.classList.add("intro-seen")}catch(e){}`,
+            __html: `try{var h=document.documentElement;if(!matchMedia(${JSON.stringify(DESKTOP_QUERY)}).matches)h.classList.add("intro-seen");else if(/[?&]intro(=|&|$)/.test(location.search))localStorage.removeItem("imep-intro-seen");else if(localStorage.getItem("imep-intro-seen"))h.classList.add("intro-seen")}catch(e){}`,
           }}
         />
         <style>{`html.intro-seen .site-loader{display:none!important}`}</style>
