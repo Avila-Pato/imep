@@ -178,6 +178,7 @@ const SecondSection = () => {
 
         {/* Galería: arcos en horizontal */}
         <section
+          id="galeria"
           ref={galleryRef}
           className="relative w-full overflow-hidden pb-16 md:flex md:h-screen md:items-center md:pb-0"
         >

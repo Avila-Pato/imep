@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import MobileMenu from "./MobileMenu";
+import MobileMenu, { currentSection } from "./MobileMenu";
 import { NAV_ITEMS, type NavId } from "../data/nav";
 
 gsap.registerPlugin(useGSAP);
@@ -13,6 +13,8 @@ const Navbar = () => {
   // Una barra por link: se llena mientras recorres esa sección
   const progressRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  // sección marcada en el menú móvil (se calcula al abrirlo)
+  const [menuSection, setMenuSection] = useState("inicio");
   const [scrolled, setScrolled] = useState(false);
   // Al bajar la cápsula se compacta (no desaparece); al subir vuelve a su tamaño
   const [compact, setCompact] = useState(false);
@@ -58,7 +60,8 @@ const Navbar = () => {
       setScrolled(y > 50);
       detectTheme();
       if (Math.abs(y - lastY) > 6) {
-        setCompact(y > lastY && y > 300);
+        // solo en escritorio: en el celular la barra no cambia de tamaño
+        setCompact(window.innerWidth >= 768 && y > lastY && y > 300);
         lastY = y;
       }
     };
@@ -109,16 +112,17 @@ const Navbar = () => {
     <>
       <nav
         ref={navRef}
-        className="fixed top-0 left-0 w-full z-50 px-3 md:px-6"
+        className="fixed top-0 left-0 w-full z-50 md:px-6"
       >
         <div
           className={`relative mx-auto flex items-center justify-between
           transition-all duration-500 ease-out
           ${scrolled
-            ? `rounded-full backdrop-blur-md shadow-lg ${isCompact ? "max-w-3xl mt-2 px-3 md:px-5 py-0.5" : "max-w-5xl mt-3 px-4 md:px-6 py-1.5"}`
-            : "max-w-full mt-0 rounded-none px-3 md:px-4 py-3 md:py-2 bg-transparent border border-transparent"}
-          ${light ? "bg-[#FFFAF0]/80 shadow-black/10 border border-white/60" : ""}
-          ${dark ? "bg-[#0c0a08]/60 shadow-black/40 border border-[#e8c9a0]/15" : ""}`}
+            ? `md:rounded-full backdrop-blur-md md:shadow-lg ${isCompact ? "max-w-3xl md:mt-2 px-4 md:px-5 py-2 md:py-0.5" : "md:max-w-5xl md:mt-3 px-4 md:px-6 py-2 md:py-1.5"}`
+            : "max-w-full mt-0 rounded-none px-4 py-3 md:py-2 bg-transparent border border-transparent"}
+          ${/* celular: barra completa y sólida pegada arriba; escritorio: cápsula de vidrio */ ""}
+          ${light ? "bg-[#FFFAF0]/95 md:bg-[#FFFAF0]/80 md:shadow-black/10 border-b border-neutral-900/10 md:border md:border-white/60" : ""}
+          ${dark ? "bg-[#0c0a08]/95 md:bg-[#0c0a08]/60 md:shadow-black/40 border-b border-[#e8c9a0]/15 md:border" : ""}`}
         >
           <a
             href="#inicio"
@@ -179,29 +183,37 @@ const Navbar = () => {
             {/* Hamburguesa / X móvil */}
             {/* dos líneas que se cruzan en ✕ al abrir */}
             <button
-              className={`nav-anim relative flex h-10 w-10 items-center justify-center rounded-full border transition-colors md:hidden ${
-                light ? "border-neutral-900/20 text-neutral-900" : "border-[#e8c9a0]/35 text-[#e8c9a0]"
-              }`}
-              onClick={() => setMenuOpen((v) => !v)}
+              className={`nav-anim flex h-10 items-center gap-2.5 rounded-full border pl-4 pr-3 transition-colors md:hidden ${
+                light ? "border-neutral-900/20 text-neutral-900" : "border-[#e8c9a0]/40 text-[#e8c9a0]"
+              } ${!scrolled && !menuOpen ? "bg-black/25 backdrop-blur-sm" : ""}`}
+              onClick={() => {
+                if (!menuOpen) setMenuSection(currentSection());
+                setMenuOpen((v) => !v);
+              }}
               aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
               aria-expanded={menuOpen}
             >
+              <span className="text-[11px] font-medium tracking-[0.25em] uppercase">
+                {menuOpen ? "Cerrar" : "Menú"}
+              </span>
+              <span className="relative flex h-4 w-4 items-center justify-center">
               <span
-                className={`absolute h-px w-4.5 bg-current transition-transform duration-300 ${
+                className={`absolute h-px w-4 bg-current transition-transform duration-300 ${
                   menuOpen ? "rotate-45" : "-translate-y-1"
                 }`}
               />
               <span
-                className={`absolute h-px w-4.5 bg-current transition-transform duration-300 ${
+                className={`absolute h-px w-4 bg-current transition-transform duration-300 ${
                   menuOpen ? "-rotate-45" : "translate-y-1"
                 }`}
               />
+              </span>
             </button>
           </div>
         </div>
       </nav>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} active={active} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} active={menuSection} />
     </>
   );
 };

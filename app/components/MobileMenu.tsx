@@ -1,14 +1,34 @@
 "use client";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
-import { NAV_ITEMS, type NavId } from "../data/nav";
 import { HORARIOS, IGLESIA } from "../data/horarios";
 
 interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
-  active?: NavId;
+  /** Sección donde estaba la persona al abrir (ver currentSection) */
+  active: string;
 }
+
+// Todas las secciones, en el orden en que aparecen al bajar
+const MOBILE_LINKS = [
+  { id: "inicio", title: "Inicio" },
+  { id: "nosotros", title: "Nosotros" },
+  { id: "galeria", title: "Galería" },
+  { id: "templo", title: "Templo" },
+  { id: "horarios", title: "Horarios" },
+  { id: "ministerios", title: "Iglesias" },
+] as const;
+
+/** La última sección cuyo inicio ya pasó la mitad de la pantalla */
+export const currentSection = () => {
+  let current: string = MOBILE_LINKS[0].id;
+  for (const { id } of MOBILE_LINKS) {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.5) current = id;
+  }
+  return current;
+};
 
 /**
  * Menú móvil a pantalla completa, piedra oscura con detalles dorados.
@@ -52,33 +72,35 @@ const MobileMenu = ({ open, onClose, active }: MobileMenuProps) => {
       {/* oscurece la piedra */}
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-black/80" />
 
-      <div className="relative flex min-h-full flex-col px-8 pt-28 pb-10">
-        <p className="font-pinyon text-3xl leading-none text-[#e8c9a0]">Menú</p>
-        <span className="mt-3 block h-px w-14 bg-linear-to-r from-[#e8c9a0]/70 to-transparent" />
-
+      <div className="relative flex min-h-full flex-col px-7 pt-24 pb-10">
         {/* Enlaces */}
-        <nav className="mt-8 flex flex-col">
-          {NAV_ITEMS.map((item, i) => {
+        <nav className="flex flex-col border-t border-white/10">
+          {MOBILE_LINKS.map((item, i) => {
             const isActive = item.id === active;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
                 onClick={onClose}
-                className="group flex items-baseline gap-5 border-b border-white/10 py-5"
+                aria-current={isActive ? "location" : undefined}
+                className="group flex items-center gap-5 border-b border-white/10 py-4"
               >
                 <span className="font-luxury w-6 text-xs tabular-nums tracking-[0.2em] text-[#e8c9a0]/70">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span
-                  className={`font-luxury text-3xl uppercase tracking-[0.12em] transition-colors ${
+                  className={`font-luxury text-2xl uppercase tracking-[0.12em] transition-colors ${
                     isActive ? "text-[#e8c9a0]" : "text-stone-100 group-active:text-[#e8c9a0]"
                   }`}
                 >
                   {item.title}
                 </span>
-                {isActive && (
-                  <span className="ml-auto h-1.5 w-1.5 self-center rounded-full bg-[#e8c9a0]" />
+                {isActive ? (
+                  <span className="ml-auto text-[10px] tracking-[0.25em] uppercase text-[#e8c9a0]/80">
+                    Estás aquí
+                  </span>
+                ) : (
+                  <span aria-hidden className="ml-auto text-lg text-white/30">→</span>
                 )}
               </a>
             );
@@ -86,7 +108,7 @@ const MobileMenu = ({ open, onClose, active }: MobileMenuProps) => {
         </nav>
 
         {/* Pie: horarios + dirección */}
-        <div className="mt-auto pt-12">
+        <div className="mt-auto pt-10">
           <p className="text-[10px] tracking-[0.35em] uppercase text-[#e8c9a0]/80">Cultos</p>
           <ul className="mt-3 flex flex-col gap-1.5">
             {HORARIOS.map(({ dia, hora }) => (
