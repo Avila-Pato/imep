@@ -18,6 +18,8 @@ const FifthSection = () => {
 
   useGSAP(
     () => {
+      // En móvil los textos quedan estáticos (sin animación)
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
       gsap
         .timeline({
           scrollTrigger: { trigger: rootRef.current, start: "top 65%" },

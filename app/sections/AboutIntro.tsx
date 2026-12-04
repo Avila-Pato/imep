@@ -33,6 +33,8 @@ const AboutIntro = () => {
 
   useGSAP(
     () => {
+      // En móvil los textos quedan estáticos (sin animación)
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
       gsap
         .timeline({
           scrollTrigger: { trigger: rootRef.current, start: "top 70%" },
@@ -56,7 +58,7 @@ const AboutIntro = () => {
       <StoneLantern />
       <div className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black to-transparent" />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 md:px-12 py-24 md:py-36 text-center text-[#f8f4ee]">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-6 md:px-12 pt-24 md:pt-36 pb-12 md:pb-16 text-center text-[#f8f4ee]">
         <p className="about-reveal font-pinyon text-4xl md:text-5xl text-[#e8c9a0] leading-none">
           Quiénes somos
         </p>

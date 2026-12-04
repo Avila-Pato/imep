@@ -23,6 +23,11 @@ gsap.registerPlugin(ScrollTrigger);
 export default function Home() {
   // Efecto para las imagenes
   useEffect(() => {
+    // En móvil el hero es estático: se muestra todo de inmediato
+    if (!window.matchMedia("(min-width: 768px)").matches) {
+      gsap.set([".shape", ".bee"], { opacity: 1, y: 0, scale: 1 });
+      return;
+    }
     const tl = gsap.timeline();
     tl.fromTo(
       ".shape",
@@ -56,6 +61,8 @@ export default function Home() {
         });
       },
     });
+    // En móvil el texto queda estático
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
     SplitText.create(".p_text_1", animProps(0));
     SplitText.create(".p_text_2", animProps(0.9));
   }, []);
@@ -105,10 +112,21 @@ export default function Home() {
       <HeroScrollHint />
       <HeroVerse />
 
+      {/* Título en móvil: se lee en orden y sin animaciones */}
+      <div className="absolute inset-x-0 top-[14%] z-30 px-6 text-center text-stone-100 md:hidden [text-shadow:0_4px_16px_rgba(0,0,0,0.55)]">
+        <p className="font-luxury text-2xl tracking-wide text-stone-200">¿A quién</p>
+        <h1 className="font-luxury mt-1 text-[2.9rem] leading-[1.02] tracking-wide">
+          iremos
+          <br />
+          nosotros<span className="font-pinyon">?</span>
+        </h1>
+        <span className="mx-auto mt-5 block h-px w-14 bg-linear-to-r from-transparent via-[#e8c9a0]/80 to-transparent" />
+      </div>
+
       <section className="w-full h-full  flex justify-center items-center text-center
        md:translate-y-32 
       sm:-translate-y-20 xl:translate-y-0 xl:-translate-x-2 md:-translate-x-12 ">
-      <div className="p_text_1 absolute lg:top-[55%] lg:left-[20%]
+      <div className="p_text_1 hidden md:block absolute lg:top-[55%] lg:left-[20%]
        xl:left-[12%] xl:top-[75%] sm:left-[10%] sm:top-[70%]
         md:top-[60%] md:left-[10%]  top-[35%] left-[2%] xl:translate-x-48 
         2xl:translate-x-56 md:translate-x-20
@@ -124,7 +142,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className=" p_text_2 absolute lg:top-[6%]
+      <div className=" p_text_2 hidden md:block absolute lg:top-[6%]
        xl:top-[16%] md:top-[8%]
        top-[20%] left-[24%] sm:left-[30%] sm:top-[50%]
        xl:left-[37%] 2xl:left-[40%] 

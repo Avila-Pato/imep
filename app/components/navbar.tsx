@@ -87,6 +87,7 @@ const Navbar = () => {
   // Entrada escalonada
   useGSAP(
     () => {
+      if (!window.matchMedia("(min-width: 768px)").matches) return;
       gsap.from(".nav-anim", {
         y: -24,
         opacity: 0,
@@ -100,8 +101,9 @@ const Navbar = () => {
   );
 
   const isCompact = compact && !menuOpen;
-  const light = scrolled && theme === "light";
-  const dark = scrolled && theme === "dark";
+  // con el menú móvil abierto la cápsula va siempre oscura
+  const light = scrolled && theme === "light" && !menuOpen;
+  const dark = scrolled && (theme === "dark" || menuOpen);
 
   return (
     <>
@@ -175,28 +177,31 @@ const Navbar = () => {
 
           <div className="flex items-center gap-3">
             {/* Hamburguesa / X móvil */}
+            {/* dos líneas que se cruzan en ✕ al abrir */}
             <button
-              className={`nav-anim md:hidden transition-colors ${light ? "text-neutral-800/80 hover:text-neutral-900" : "text-white/80 hover:text-white"}`}
+              className={`nav-anim relative flex h-10 w-10 items-center justify-center rounded-full border transition-colors md:hidden ${
+                light ? "border-neutral-900/20 text-neutral-900" : "border-[#e8c9a0]/35 text-[#e8c9a0]"
+              }`}
               onClick={() => setMenuOpen((v) => !v)}
               aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+              aria-expanded={menuOpen}
             >
-              {menuOpen ? (
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                  <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-                </svg>
-              ) : (
-                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </svg>
-              )}
+              <span
+                className={`absolute h-px w-4.5 bg-current transition-transform duration-300 ${
+                  menuOpen ? "rotate-45" : "-translate-y-1"
+                }`}
+              />
+              <span
+                className={`absolute h-px w-4.5 bg-current transition-transform duration-300 ${
+                  menuOpen ? "-rotate-45" : "translate-y-1"
+                }`}
+              />
             </button>
           </div>
         </div>
       </nav>
 
-      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileMenu open={menuOpen} onClose={() => setMenuOpen(false)} active={active} />
     </>
   );
 };

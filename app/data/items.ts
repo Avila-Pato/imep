@@ -48,6 +48,22 @@ export const items: Ministerio[] = [
     image: "/assets/church/3.jpg",
   },
   {
+    id: "renca",
+    nombre: "Renca",
+    lema: "IMEP Renca",
+    descripcion:
+      "Una congregación unida en la fe, que adora a Dios y sirve con amor a las familias de Renca.",
+    image: "/assets/church/5.jpg",
+  },
+  {
+    id: "lota",
+    nombre: "Lota",
+    lema: "IMEP Lota",
+    descripcion:
+      "Hermanos que llevan el mensaje de esperanza en Cristo y abren sus puertas a toda la comunidad de Lota.",
+    image: "/assets/church/6.jpg",
+  },
+  {
     id: "huechuraba",
     nombre: "Huechuraba",
     lema: "IMEP Huechuraba",

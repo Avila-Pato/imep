@@ -1,174 +1,94 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { ScrollTrigger, SplitText } from "gsap/all";
+import { ScrollTrigger } from "gsap/all";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
-const IMGS = [
-  "/assets/img/1.jpg",
-  "/assets/img/2.jpg",
-  "/assets/img/3.jpg",
-  "/assets/img/4.jpg",
-  "/assets/img/5.jpg",
-  "/assets/img/6.jpg",
-  "/assets/img/7.jpg",
+// `focus` = punto de la foto que se mantiene visible dentro del arco
+// (object-position: "x% y%"). Ajústalo si alguien queda cortado.
+const SLIDES = [
+  { src: "/assets/img/1.jpg", focus: "48% 40%" }, // escenario
+  { src: "/assets/img/2.jpg", focus: "50% 35%" }, // pastores con la torta
+  { src: "/assets/img/3.jpg", focus: "35% 50%" }, // adoración
+  { src: "/assets/img/4.jpg", focus: "50% 50%" }, // cena
+  { src: "/assets/img/5.jpg", focus: "38% 60%" }, // culto al aire libre
+  { src: "/assets/img/6.jpg", focus: "50% 65%" }, // foto grupal
+  { src: "/assets/img/7.jpg", focus: "45% 55%" }, // predicación
 ];
 
+// Collage del celular: verticales altas, horizontales anchas
+//   5 5
+//   2 3
+//   2 1
+//   7 7
+//   4 6
+//   4 6
+const MOBILE_COLLAGE = [
+  { i: 4, span: "col-span-2 row-span-2" },
+  { i: 1, span: "row-span-2" },
+  { i: 2, span: "" },
+  { i: 0, span: "" },
+  { i: 6, span: "col-span-2 row-span-2" },
+  { i: 3, span: "row-span-2" },
+  { i: 5, span: "row-span-2" },
+];
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
 const SecondSection = () => {
-  const activeIdxRef = useRef(4);
-  const [activeSlide, setActiveSlide] = useState(4);
-  const stickyContainer = useRef<HTMLDivElement | null>(null);
+  const galleryRef = useRef<HTMLElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
-  // ── Gallery scroll animation ──────────────────────────────────────────────
-  useGSAP(() => {
-    gsap.set(".g-img3", { clipPath: "inset(0% 0% 0% 0% round 4px)" });
+  // ── Galería horizontal: los arcos se deslizan siguiendo el scroll ────────
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
 
-    const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        const track = trackRef.current;
+        if (!track) return;
+        const distance = () => track.scrollWidth - window.innerWidth;
+        const setProgress = gsap.quickSetter(".arch-progress", "scaleX");
 
-    mm.add(
-      {
-        isDesktop: "(min-width: 768px)",
-        isMobile: "(max-width: 767px)",
-      },
-      (context) => {
-        const { isDesktop, isMobile } = context.conditions as {
-          isDesktop: boolean;
-          isMobile: boolean;
-        };
-
-        const tl = gsap.timeline({
+        const slide = gsap.to(track, {
+          x: () => -distance(),
+          ease: "none",
           scrollTrigger: {
-            trigger: stickyContainer.current,
-            start: isDesktop ? "top top" : "-=50%",
-            end: isDesktop ? "+=200%" : "+=50%",
-            scrub: isDesktop,
-            pin: isDesktop,
-            pinSpacing: true,
+            trigger: galleryRef.current,
+            start: "top top",
+            end: () => `+=${distance()}`,
+            pin: true,
+            scrub: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => setProgress(self.progress),
           },
         });
 
-        if (isDesktop) {
-          // ── DESKTOP ANIMATION ───────────────────────────────────────────
-          tl.to(".g-img3", {
-            scale: 1.8,
-            ease: "none",
-            duration: 1,
-            transformOrigin: "center 2%",
-          })
-            .to(".g-img1", { x: -160, y: -40, ease: "none", duration: 1 }, 0)
-            .to(".g-img2", { x: -180, y: 80, ease: "none", duration: 1 }, 0)
-            .to(".g-img4", { x: 140, y: -80, ease: "none", duration: 1 }, 0)
-            .to(".g-img5", { x: -120, y: 100, ease: "none", duration: 1 }, 0)
-            .to(".g-img6", { x: 160, y: 80, ease: "none", duration: 1 }, 0)
-            .to(".g-img7", { x: 150, y: -60, ease: "none", duration: 1 }, 0)
-            .to(".g-img3", {
-              clipPath: isMobile
-                ? "inset(20% 15% 0% 15% round 999px 999px 12px 12px)"
-                : "inset(40% 38% 0% 38% round 999px 999px 12px 12px)",
+        // Profundidad: la foto se mueve un poco dentro de su arco
+        gsap.utils.toArray<HTMLElement>(".arch-photo").forEach((photo) => {
+          gsap.fromTo(
+            photo,
+            { xPercent: -7 },
+            {
+              xPercent: 7,
               ease: "none",
-              duration: 2,
-            })
-            .to(
-              ".g-slide-img",
-              {
-                scale: 0.7,
-                transformOrigin: "center bottom",
-                objectFit: "cover",
-                ease: "none",
-                duration: 2,
+              scrollTrigger: {
+                trigger: photo.parentElement,
+                containerAnimation: slide,
+                start: "left right",
+                end: "right left",
+                scrub: true,
               },
-              "<",
-            )
-            .to(
-              ".g-btn-prev",
-              {
-                marginLeft: isMobile ? "30%" : "40%",
-                ease: "none",
-                duration: 2,
-                marginTop: "35%",
-                width: "30px",
-                height: "30px",
-              },
-              "<",
-            )
-            .to(
-              ".g-btn-next",
-              {
-                marginRight: isMobile ? "30%" : "40%",
-                ease: "none",
-                duration: 2,
-                marginTop: "35%",
-                width: "30px",
-                height: "30px",
-              },
-              "<",
-            )
-            .to(
-              [
-                ".g-img1",
-                ".g-img2",
-                ".g-img4",
-                ".g-img5",
-                ".g-img6",
-                ".g-img7",
-              ],
-              { opacity: 0, ease: "none", duration: 0.7 },
-              "<0.2",
-            );
-        } else {
-          // ── MOBILE ANIMATION ────────────────────────────────────────────
-          gsap.set(".g-img3", { perspective: 800 });
-          tl.to(".g-img3", {
-            scale: 1.1,
-            ease: "none",
-            duration: 1,
-            transformOrigin: "center top",
-          })
-            .to(
-              [
-                ".g-img1",
-                ".g-img2",
-                ".g-img4",
-                ".g-img5",
-                ".g-img6",
-                ".g-img7",
-              ],
-              { opacity: 0, ease: "none", duration: 0.4 },
-              0,
-            )
-            // .to(".btn-position", {
-            //   marginTop: "95%",
-            //   marginLeft: "25%",
-            //   ease: "power1.inOut",
-            //   duration: 1,
-            //   width: "50%",
-            //   height: "50px",
-            //   gap: "50px",
-            // })
-
-            .to(".g-img3", {
-              // marginTop: "30%",
-              // clipPath: "inset(50% 28% 0% 28% round 50% 50% 12px 12px)",
-              objectFit: "cover",
-              ease: "none",
-              duration: 2,
-            });
-            // Posiciones de los botones
-          gsap.set(".btn-position", {
-            marginTop: "105%",
-            marginLeft: "25%",
-            width: "50%",
-            height: "50px",
-            gap: "50px",
-            zIndex: 100,
-          });
-        }
-      },
-    );
-  });
+            },
+          );
+        });
+      });
+    },
+    { scope: galleryRef },
+  );
 
   // ── Cursor ───────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -221,295 +141,133 @@ const SecondSection = () => {
     };
   }, []);
 
-  // ── SplitText (el scroll suave lo maneja el Lenis único de page.tsx) ──
-  useEffect(() => {
-    let split: { revert: () => void } | null = null;
-
-    if (window.innerWidth >= 768) {
-      const el = document.querySelector(".h1_text");
-      if (el) {
-        split = SplitText.create(".h1_text", { type: "chars" });
-        gsap.from((split as SplitText).chars, {
-          x: () => gsap.utils.random(-40, 40),
-          y: () => gsap.utils.random(-20, 20),
-          rotation: () => gsap.utils.random(-15, 15),
-          scale: () => gsap.utils.random(0.8, 1.2),
-          opacity: 0,
-          filter: "blur(4px)",
-          duration: 0.5,
-          ease: "power3.out",
-          stagger: { amount: 0.9, from: "random" },
-          delay: 0.2,
-          scrollTrigger: {
-            trigger: ".h1_text",
-            start: "top 60%",
-            toggleActions: "play none none none",
-            once: true,
-          },
-        });
-      }
-    }
-
-    return () => {
-      split?.revert();
-    };
-  }, []);
-
   return (
     <>
       <div className="cursor" />
 
       {/* ── Sección principal ─────────────────────────────────────────── */}
-      <main className='img-overlay w-full md:h-[80%] h-screen bg-[url("/assets/stone-wall.webp")] bg-cover bg-center bg-fixed z-10'>
+      <main className='img-overlay relative w-full bg-[url("/assets/stone-wall.webp")] bg-cover bg-center bg-fixed z-10'>
         {/* Texto */}
-        <section className="w-full h-[30vh] items-center flex justify-center flex-col overflow-hidden">
-          <h1 className="h1_text font-voyager tracking-wide text-stone-200 lg:text-6xl md:text-3xl text-xl text-center">
+        <section className="relative z-10 flex w-full flex-col items-center justify-center overflow-hidden px-6 pt-4 pb-16 md:pb-24">
+          {/* Adorno que une con "Quiénes somos" */}
+          <div aria-hidden className="mb-10 flex items-center gap-4 md:mb-14">
+            <span className="block h-px w-16 bg-linear-to-r from-transparent to-[#e8c9a0]/60 md:w-28" />
+            <span className="block h-2 w-2 rotate-45 border border-[#e8c9a0]/80" />
+            <span className="block h-px w-16 bg-linear-to-l from-transparent to-[#e8c9a0]/60 md:w-28" />
+          </div>
+
+          {/* Comillas decorativas */}
+          <span aria-hidden className="font-luxury -mb-6 select-none text-7xl leading-none text-[#e8c9a0]/50 md:-mb-10 md:text-9xl">
+            &ldquo;
+          </span>
+          <h1 className="font-luxury italic text-stone-100 lg:text-5xl md:text-4xl text-[1.6rem] leading-snug text-center text-balance">
             Por tanto, aceptaos los unos a los otros,
-            <br />
+            {/* en móvil el texto fluye solo (el salto forzado lo cortaba mal) */}
+            <br className="hidden md:block" />{" "}
             como también Cristo nos aceptó.
           </h1>
-          <span className="mt-2 text-stone-200 text-sm tracking-widest">
-            Romanos 15:7
-          </span>
+
+          <div className="mt-6 flex items-center gap-4">
+            <span className="block h-px w-10 bg-[#e8c9a0]/50 md:w-16" />
+            <span className="font-pinyon text-3xl md:text-4xl leading-none text-[#e8c9a0]">
+              Romanos 15:7
+            </span>
+            <span className="block h-px w-10 bg-[#e8c9a0]/50 md:w-16" />
+          </div>
         </section>
 
-        {/* Galería */}
+        {/* Galería: arcos en horizontal */}
         <section
-          className="gallery-section flex justify-center h-screen overflow-hidden w-full"
-          ref={stickyContainer}
+          ref={galleryRef}
+          className="relative w-full overflow-hidden pb-16 md:flex md:h-screen md:items-center md:pb-0"
         >
-          <div className="gallery-grid w-[80%]">
-            <div className="g-img1">
-              <Image
-                src="/assets/img/1.jpg"
-                alt="Imagen 1"
-                fill
-                sizes="20vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="g-img2">
-              <Image
-                src="/assets/img/2.jpg"
-                alt="Imagen 2"
-                fill
-                sizes="20vw"
-                className="object-cover"
-              />
+          <div
+            ref={trackRef}
+            className="hidden md:flex md:items-center md:gap-[3vw] md:px-[8vw] md:will-change-transform"
+          >
+            {/* Panel de introducción */}
+            <div className="hidden shrink-0 md:block md:w-[26vw]">
+              <p className="font-pinyon text-5xl lg:text-6xl leading-none text-[#e8c9a0]">Momentos</p>
+              <p className="font-luxury mt-3 text-xs tracking-[0.4em] uppercase text-stone-300/80">
+                de nuestra iglesia
+              </p>
+              <span className="mt-6 block h-px w-20 bg-linear-to-r from-[#e8c9a0]/70 to-transparent" />
+              <p className="font-luxury mt-6 max-w-[26ch] text-base leading-relaxed text-stone-300/70">
+                Cultos, celebraciones y encuentros que guardamos en el corazón.
+              </p>
+              <p className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.35em] uppercase text-[#e8c9a0]/70">
+                Sigue bajando
+                <svg width="22" height="10" viewBox="0 0 22 10" fill="none" stroke="currentColor" strokeWidth="1.2">
+                  <path d="M0 5h20M16 1l4 4-4 4" />
+                </svg>
+              </p>
             </div>
 
-            {/* img3 — todas las imgs apiladas para el slider */}
-            <div className="g-img3">
-              {IMGS.map((src, i) => (
+            {SLIDES.map(({ src, focus }, i) => (
+              <figure key={src} className="shrink-0">
                 <div
-                  key={i}
-                  className="gallery-slide absolute inset-0 overflow-hidden"
-                  style={{ transform: `translateX(${(i - 4) * 100}%)` }}
+                  className={`relative overflow-hidden border border-[#e8c9a0]/50
+                  shadow-[0_30px_60px_-25px_rgba(0,0,0,0.9)] md:h-[62vh] md:w-[clamp(240px,21vw,380px)]`}
+                  style={{ borderRadius: "999px 999px 14px 14px" }}
+                >
+                  {/* más ancha que el arco para el efecto de profundidad */}
+                  <div className="arch-photo absolute inset-y-0 -inset-x-[10%]">
+                    <Image
+                      src={src}
+                      alt={`Momento de la iglesia ${i + 1}`}
+                      fill
+                      sizes="(min-width: 768px) 26vw, 80vw"
+                      className="object-cover"
+                      style={{ objectPosition: focus }}
+                    />
+                  </div>
+                  {/* filete interior dorado */}
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-2 border border-[#e8c9a0]/25"
+                    style={{ borderRadius: "999px 999px 10px 10px" }}
+                  />
+                </div>
+                <figcaption className="mt-4 flex items-center gap-3">
+                  <span className="font-luxury text-sm tabular-nums tracking-[0.2em] text-[#e8c9a0]">
+                    {pad(i + 1)}
+                  </span>
+                  <span className="h-px flex-1 bg-linear-to-r from-[#e8c9a0]/40 to-transparent" />
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          {/* ── Móvil: collage estático con todas las fotos ─────────────── */}
+          <div className="px-5 md:hidden">
+            <div className="mb-6 text-center">
+              <p className="font-pinyon text-4xl leading-none text-[#e8c9a0]">Momentos</p>
+              <p className="font-luxury mt-2 text-[10px] tracking-[0.35em] uppercase text-stone-300/80">
+                de nuestra iglesia
+              </p>
+            </div>
+            <div className="grid auto-rows-[118px] grid-cols-2 gap-2.5">
+              {MOBILE_COLLAGE.map(({ i, span }) => (
+                <div
+                  key={SLIDES[i].src}
+                  className={`relative overflow-hidden rounded-xl border border-[#e8c9a0]/30 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.9)] ${span}`}
                 >
                   <Image
-                    src={src}
-                    alt={`Imagen ${i + 1}`}
+                    src={SLIDES[i].src}
+                    alt={`Momento de la iglesia ${i + 1}`}
                     fill
-                    sizes="60vw"
-                    className={`object-cover g-slide-img ${
-                      src === "/assets/img/2.jpg"
-                        ? "object-[center_20%]"
-                        : "object-center"
-                    }`}
+                    sizes="(max-width: 767px) 100vw, 1px"
+                    className="object-cover"
+                    style={{ objectPosition: SLIDES[i].focus }}
                   />
                 </div>
               ))}
-              {/* Botones */}
-              <div
-                className=" btn-position md:absolute sm:flex  lg:inset-16 md:inset-2  flex md:justify-between justify-center  
-                md:items-center z-20 pointer-events-none pb-4 md:pb-0  "
-              >
-                <button
-                  className="g-btn-prev pointer-events-auto md:w-9 md:h-9 w-12 h-12 rounded-full
-                   bg-black/60 backdrop-blur-sm border border-white/20 flex items-center justify-center
-                    hover:bg-black/90 transition-colors cursor-pointer"
-                  onClick={() => {
-                    const prev = activeIdxRef.current;
-                    const next = (prev - 1 + IMGS.length) % IMGS.length;
-                    const slides =
-                      document.querySelectorAll<HTMLElement>(".gallery-slide");
-                    gsap.killTweensOf([slides[prev], slides[next]]);
-                    if (window.innerWidth < 768) {
-                      const dir = -1;
-                      gsap.set(slides[next], {
-                        rotateY: 90,
-                        scale: 0.6,
-                        opacity: 1,
-                        clipPath: "none",
-                        x: "0%",
-                        transformOrigin: "center center",
-                      });
-                      gsap.to(slides[prev], {
-                        rotateY: dir * 75,
-                        scale: 0.6,
-                        opacity: 0,
-                        ease: "power2.in",
-                        duration: 0.3,
-                      });
-                      gsap.to(slides[next], {
-                        rotateY: 0,
-                        scale: 1,
-                        ease: "power2.out",
-                        duration: 0.3,
-                      });
-                    } else {
-                      gsap.set(slides[next], {
-                        x: "100%",
-                        opacity: 1,
-                        clipPath: "none",
-                        scale: 1,
-                      });
-                      gsap.to(slides[prev], {
-                        x: "-100%",
-                        duration: 0.55,
-                        ease: "power2.inOut",
-                      });
-                      gsap.to(slides[next], {
-                        x: "0%",
-                        duration: 0.55,
-                        ease: "power2.inOut",
-                      });
-                    }
-                     activeIdxRef.current = next;
-                     setActiveSlide(next);
-                   }}
-                 >
-                   <svg
-                     width="14"
-                     height="14"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="white"
-                     strokeWidth="2"
-                     strokeLinecap="round"
-                     strokeLinejoin="round"
-                   >
-                     <polyline points="15 18 9 12 15 6" />
-                  </svg>
-                </button>
-                <button
-                  className="g-btn-next pointer-events-auto md:w-9 md:h-9 w-12 h-12 rounded-full
-                   bg-black/60 backdrop-blur-sm border border-white/20 flex items-center justify-center hover:bg-black/90 transition-colors cursor-pointer"
-                  onClick={() => {
-                    const prev = activeIdxRef.current;
-                    const next = (prev + 1) % IMGS.length;
-                    const slides =
-                      document.querySelectorAll<HTMLElement>(".gallery-slide");
-                    gsap.killTweensOf([slides[prev], slides[next]]);
-                    if (window.innerWidth < 768) {
-                      const dir = 1;
-                      gsap.set(slides[next], {
-                        rotateY: -90,
-                        scale: 0.6,
-                        opacity: 1,
-                        clipPath: "none",
-                        x: "0%",
-                        transformOrigin: "center center",
-                      });
-                      gsap.to(slides[prev], {
-                        rotateY: dir * 75,
-                        scale: 0.6,
-                        opacity: 0,
-                        ease: "power2.in",
-                        duration: 0.3,
-                      });
-                      gsap.to(slides[next], {
-                        rotateY: 0,
-                        scale: 1,
-                        ease: "power2.out",
-                        duration: 0.3,
-                      });
-                    } else {
-                      gsap.set(slides[next], {
-                        x: "-100%",
-                        opacity: 1,
-                        clipPath: "none",
-                        scale: 1,
-                      });
-                      gsap.to(slides[prev], {
-                        x: "100%",
-                        duration: 0.55,
-                        ease: "power2.inOut",
-                      });
-                      gsap.to(slides[next], {
-                        x: "0%",
-                        duration: 0.55,
-                        ease: "power2.inOut",
-                      });
-                    }
-                     activeIdxRef.current = next;
-                     setActiveSlide(next);
-                   }}
-                 >
-                   <svg
-                     width="14"
-                     height="14"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="white"
-                     strokeWidth="2"
-                     strokeLinecap="round"
-                     strokeLinejoin="round"
-                   >
-                     <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </button>
-              </div>
+            </div>
+          </div>
 
-              {/* ── Dots nav Solo para mobiles ────────────────────────── */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-20 pointer-events-none md:hidden">
-                {IMGS.map((_, i) => (
-                  <div
-                    key={i}
-                    className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                      i === activeSlide ? "bg-white w-6" : "bg-white/40"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-
-            <div className="g-img4">
-              <Image
-                src="/assets/img/4.jpg"
-                alt="Imagen 4"
-                fill
-                sizes="20vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="g-img5">
-              <Image
-                src="/assets/img/3.jpg"
-                alt="Imagen 5"
-                fill
-                sizes="20vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="g-img6">
-              <Image
-                src="/assets/img/6.jpg"
-                alt="Imagen 6"
-                fill
-                sizes="20vw"
-                className="object-cover"
-              />
-            </div>
-            <div className="g-img7">
-              <Image
-                src="/assets/img/7.jpg"
-                alt="Imagen 7"
-                fill
-                sizes="20vw"
-                className="object-cover"
-              />
-            </div>
+          {/* Barra de avance (desktop) */}
+          <div className="absolute bottom-[6vh] left-1/2 hidden h-px w-[30vw] -translate-x-1/2 bg-white/10 md:block">
+            <div className="arch-progress h-full origin-left scale-x-0 bg-[#e8c9a0]" />
           </div>
         </section>
       </main>

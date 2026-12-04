@@ -30,6 +30,14 @@ const ParallexPhoto = () => {
       const totalWordsForTitle = titleHeroSplit.words.length;
       const totalWords = heroCopySplit.words.length;
 
+      // Acercamiento lento y continuo de la foto, una vez agrandada
+      const startKenBurns = () =>
+        gsap.fromTo(
+          ".hero-img img",
+          { scale: 1 },
+          { scale: 1.08, duration: 18, ease: "sine.inOut", yoyo: true, repeat: -1 },
+        );
+
       const mm = gsap.matchMedia();
 
       mm.add(
@@ -38,15 +46,15 @@ const ParallexPhoto = () => {
           isMobile: "(max-width: 768px)",
         },
         (context) => {
-          const { isDesktop, isMobile } = context.conditions as {
-            isDesktop: boolean;
-            isMobile: boolean;
-          };
+          const { isDesktop } = context.conditions as { isDesktop: boolean };
 
           // ── DESKTOP ────────────────────────────────────────────────────────
           if (isDesktop) {
             const finalImgW = window.innerWidth * 0.8;
-            const finalImgH = window.innerHeight * 0.8;
+            // un poco más baja y corrida hacia abajo: deja aire para la punta
+            // decorativa (ArrowDecorative) que baja desde la sección de arriba
+            const finalImgH = window.innerHeight * 0.76;
+            const imgOffsetY = 45;
             const initialH1Scale = 0.92; // el título entra con un leve zoom
 
             const copyStart = { x: 50, y: 40 };
@@ -55,14 +63,15 @@ const ParallexPhoto = () => {
             gsap.set(".hero-img", {
               xPercent: -50,
               yPercent: -50,
+              y: imgOffsetY,
               width: 400,
               height: 400,
               borderRadius: 0,
             });
 
+            // el título vive abajo a la izquierda (junto al texto) y crece desde ahí
             gsap.set(".hero-header", {
-              xPercent: -50,
-              yPercent: -50,
+              transformOrigin: "left bottom",
               scale: initialH1Scale,
               opacity: 0,
             });
@@ -89,6 +98,7 @@ const ParallexPhoto = () => {
             const setCopyY = gsap.quickSetter(".hero-copy", "y", "px");
             const setCopyOp = gsap.quickSetter(".hero-copy", "opacity");
             const setShadeOp = gsap.quickSetter(".hero-img-shade", "opacity");
+            const setFrameOp = gsap.quickSetter(".hero-img-frame", "opacity");
             const setIntroOp = gsap.quickSetter(".parallex-intro", "opacity");
             const setIntroX = gsap.quickSetter(".parallex-intro", "x", "px");
             const setIntroROp = gsap.quickSetter(".parallex-intro-r", "opacity");
@@ -121,7 +131,10 @@ const ParallexPhoto = () => {
               onUpdate: ({ progress }) => {
                 // Una vez agrandada, queda así: al volver hacia arriba no se achica
                 if (finished) return;
-                if (progress >= 0.9) finished = true;
+                if (progress >= 0.9) {
+                  finished = true;
+                  startKenBurns();
+                }
                 const p = finished ? 1 : progress;
 
                 // Intro: se desvanece y se corre a la izquierda al empezar
@@ -148,6 +161,7 @@ const ParallexPhoto = () => {
                 const h1P = Math.max(0, Math.min((p - 0.45) / 0.22, 1));
                 setH1ContainerOp(h1P);
                 setShadeOp(h1P);
+                setFrameOp(h1P);
 
                 titleHeroSplit.words.forEach((word, i) => {
                   const wOpacity = Math.max(
@@ -169,60 +183,14 @@ const ParallexPhoto = () => {
             });
           }
 
-          // ── MOBILE ─────────────────────────────────────────────────────────
-          if (isMobile) {
-            // 1. Definimos un tamaño final solo UN POCO más grande que el inicial
-            const finalImgW = 340; // En lugar de window.innerWidth * 0.95
-            const finalImgH = 340; // En lugar de window.innerHeight * 0.6
-
-            gsap.set(".hero-img", {
-              xPercent: -50,
-              yPercent: -10,
-              width: 280,
-              height: 280,
-              borderRadius: 0,
-            });
-            gsap.set(".hero-header", { xPercent: -50, yPercent: -220, y: -50 });
-            gsap.set(".hero-copy h3", {
-              opacity: 1,
-              xPercent: -60,
-              yPercent: -250,
-              y: -50,
-            });
-
-            const setImgW = gsap.quickSetter(".hero-img", "width", "px");
-            const setImgH = gsap.quickSetter(".hero-img", "height", "px");
-            // const setHdrOp = gsap.quickSetter(".hero-header", "opacity");
-
-            ScrollTrigger.create({
-              trigger: ".hero-parallex",
-              start: "top 80%", // Empieza a agrandarse APENAS asoma la sección
-              // end: "top 10%", // Termina de agrandarse ANTES de salir
-              scrub: true, // Para que la escala siga suavemente al dedo,
-              pin: false,
-              pinSpacing: false,
-              invalidateOnRefresh: false, // Evita reseteos en resize/scroll back
-              onUpdate: (self) => {
-                // 1. La imagen se agranda de INMEDIATO (de p = 0 a p = 0.8)
-                const imgP = Math.max(0, Math.min(self.progress / 0.8, 1));
-                // Una vez agrandada, queda así y deja de escuchar el scroll
-                if (imgP >= 1) {
-                  setImgW(finalImgW);
-                  setImgH(finalImgH);
-                  self.kill();
-                  return;
-                }
-                setImgW(gsap.utils.interpolate(280, finalImgW, imgP));
-                setImgH(gsap.utils.interpolate(280, finalImgH, imgP));
-              },
-            });
-          }
+          // MOBILE: sin animaciones (la versión móvil es estática, ver JSX)
         },
       );
     });
 
     // CLEANUP GENERAL
     return () => {
+      gsap.killTweensOf(".hero-img img");
       ctx.revert(); // Revierte automáticament SplitText, MatchMedia y ScrollTriggers sin dejar basura
     };
   }, []);
@@ -277,42 +245,79 @@ const ParallexPhoto = () => {
           />
           {/* Degradado para que el texto se lea sobre cualquier foto */}
           <div className="hero-img-shade" />
-          <div className="hero-header">
-            <h1 className="h1-parallex font-luxury">Templo Imep Central</h1>
-          </div>
-          <div className="hero-copy">
-            <h3 className="h3-parallex font-luxury">
-              Iglesia misión evangélica pentecostal, fundada con la visión de
-              ser un templo de adoración, enseñanza y comunión para la gloria de
-              Dios.
-            </h3>
+          {/* Marco dorado fino (aparece junto con el título) */}
+          <div
+            aria-hidden
+            className="hero-img-frame pointer-events-none absolute inset-3 z-1 rounded-lg border border-[#e8c9a0]/40"
+            style={{ opacity: 0 }}
+          />
+
+          {/* Título + texto, abajo a la izquierda (estilo portada).
+              Estilos inline: pisan las reglas antiguas de globals.css */}
+          <div className="absolute bottom-10 left-10 right-10 z-2 flex flex-col items-start xl:bottom-14 xl:left-14">
+            <div
+              className="hero-header"
+              style={{ position: "relative", top: "auto", left: "auto", padding: 0, width: "auto", display: "block" }}
+            >
+              <p
+                className="font-pinyon leading-none text-[#e8c9a0]"
+                style={{ fontSize: "clamp(1.75rem, 2.6vw, 2.75rem)", textShadow: "0 2px 18px rgba(0,0,0,0.55)" }}
+              >
+                Bienvenidos al
+              </p>
+              <h1
+                className="h1-parallex font-luxury"
+                style={{ fontSize: "clamp(2.25rem, 4.2vw, 4.25rem)", letterSpacing: "0.1em", marginTop: "0.4rem", textAlign: "left" }}
+              >
+                Templo Imep Central
+              </h1>
+              <span className="mt-5 block h-px w-28 bg-linear-to-r from-[#e8c9a0] to-transparent" />
+            </div>
+            <div
+              className="hero-copy"
+              style={{ position: "relative", top: "auto", bottom: "auto", left: "auto", padding: 0, width: "auto", marginTop: "1.5rem", justifyContent: "flex-start" }}
+            >
+              <h3 className="h3-parallex font-luxury">
+                Iglesia misión evangélica pentecostal, fundada con la visión de
+                ser un templo de adoración, enseñanza y comunión para la gloria
+                de Dios.
+              </h3>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Mobile Section */}
-      <section className="hero-parallex section-parallex relative flex flex-col md:hidden">
-        <div className="hero-header md:absolute transform -translate-y-1/2">
-          <h1 className="h1-parallex font-luxury">Templo Imep Central</h1>
-        </div>
+      {/* Mobile Section: estática, sin animaciones */}
+      <section className="relative px-5 py-16 md:hidden">
+        <p className="font-pinyon text-4xl leading-none text-red-800/90">Bienvenidos al</p>
+        <h2 className="font-luxury mt-2 text-2xl uppercase tracking-[0.14em] text-[#3b2f25]">
+          Templo Imep Central
+        </h2>
+        <span className="mt-4 block h-px w-20 bg-linear-to-r from-[#3b2f25]/60 to-transparent" />
 
-        <div className="hero-copy md:absolute">
-          <h3 className="h3-parallex font-luxury ">
-            Iglesia misión evangélica pentecostal, fundada con la visión de ser
-            un templo de adoración, enseñanza y comunión para la gloria de Dios.
-          </h3>
-        </div>
-
-        <div className="hero-img relative w-full h-75 md:h-screen">
+        <div className="relative mt-8 aspect-4/5 w-full overflow-hidden rounded-2xl shadow-[0_25px_50px_-20px_rgba(59,47,37,0.6)]">
           <Image
             src="/assets/img/1.jpg"
             alt="Templo Imep Central"
             fill
-            className="object-cover rounded-2xl"
+            sizes="100vw"
+            className="object-cover"
+            style={{ objectPosition: "48% 40%" }}
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-2.5 rounded-xl border border-[#e8c9a0]/60"
           />
         </div>
-      </section>
 
+        <p className="font-luxury mt-7 border-l border-[#3b2f25]/40 pl-4 text-base leading-relaxed text-[#3b2f25]/85">
+          Iglesia misión evangélica pentecostal, fundada con la visión de ser
+          un templo de adoración, enseñanza y comunión para la gloria de Dios.
+        </p>
+        <p className="mt-4 pl-4 text-[10px] tracking-[0.3em] uppercase text-[#3b2f25]/60">
+          El Bosque · Santiago
+        </p>
+      </section>
     </main>
   );
 };
