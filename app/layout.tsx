@@ -20,9 +20,25 @@ const voyage = localFont({
   variable: "--font-voyager",
 })
 
+const DESCRIPTION =
+  "Templo Imep Central, un espacio de fe y comunidad en el corazón de la ciudad. Descubre nuestras actividades, servicios y eventos diseñados para fortalecer tu espíritu y conectar con otros creyentes. ¡Únete a nosotros en este viaje de crecimiento espiritual y camaradería!";
+
+// Íconos (favicon.ico, icon.png, apple-icon.png) e imagen para compartir
+// (opengraph-image.jpg) están en app/ y Next.js los agrega solo.
 export const metadata: Metadata = {
+  // dirección real: necesaria para que WhatsApp/Facebook encuentren la imagen
+  metadataBase: new URL("https://www.iglesiaimep.com"),
   title: "Imep Central",
-  description: "Templo Imep Central, un espacio de fe y comunidad en el corazón de la ciudad. Descubre nuestras actividades, servicios y eventos diseñados para fortalecer tu espíritu y conectar con otros creyentes. ¡Únete a nosotros en este viaje de crecimiento espiritual y camaradería!",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Imep Central",
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "Imep Central",
+    locale: "es_CL",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 
