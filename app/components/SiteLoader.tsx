@@ -439,7 +439,7 @@ const SiteLoader = () => {
 
         <div className="arch-content absolute inset-0 flex flex-col items-center justify-center px-6 pt-8">
           <Image
-            src="/logo3.png"
+            src="/logo3.webp"
             alt=""
             width={100}
             height={100}

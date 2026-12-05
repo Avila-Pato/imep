@@ -11,13 +11,13 @@ gsap.registerPlugin(ScrollTrigger);
 // `focus` = punto de la foto que se mantiene visible dentro del arco
 // (object-position: "x% y%"). Ajústalo si alguien queda cortado.
 const SLIDES = [
-  { src: "/assets/img/1.jpg", focus: "48% 40%" }, // escenario
-  { src: "/assets/img/2.jpg", focus: "50% 35%" }, // pastores con la torta
-  { src: "/assets/img/3.jpg", focus: "35% 50%" }, // adoración
-  { src: "/assets/img/4.jpg", focus: "50% 50%" }, // cena
-  { src: "/assets/img/5.jpg", focus: "38% 60%" }, // culto al aire libre
-  { src: "/assets/img/6.jpg", focus: "50% 65%" }, // foto grupal
-  { src: "/assets/img/7.jpg", focus: "45% 55%" }, // predicación
+  { src: "/assets/img/1.webp", focus: "48% 40%" }, // escenario
+  { src: "/assets/img/2.webp", focus: "50% 35%" }, // pastores con la torta
+  { src: "/assets/img/3.webp", focus: "35% 50%" }, // adoración
+  { src: "/assets/img/4.webp", focus: "50% 50%" }, // cena
+  { src: "/assets/img/5.webp", focus: "38% 60%" }, // culto al aire libre
+  { src: "/assets/img/6.webp", focus: "50% 65%" }, // foto grupal
+  { src: "/assets/img/7.webp", focus: "45% 55%" }, // predicación
 ];
 
 // Collage del celular: verticales altas, horizontales anchas

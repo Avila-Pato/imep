@@ -22,7 +22,7 @@ const logoIcon = L.divIcon({
   html: `
     <span style="position:relative;display:block;width:48px;height:48px">
       <span class="animate-ping" style="position:absolute;inset:0;border-radius:9999px;background:rgba(232,201,160,.45)"></span>
-      <img src="/logo3.png" alt="" style="position:relative;width:48px;height:48px;border-radius:9999px;border:2px solid #e8c9a0;box-shadow:0 4px 14px rgba(0,0,0,.5)" />
+      <img src="/logo3.webp" alt="" style="position:relative;width:48px;height:48px;border-radius:9999px;border:2px solid #e8c9a0;box-shadow:0 4px 14px rgba(0,0,0,.5)" />
     </span>`,
 })
 

@@ -27,7 +27,7 @@ export const items: Ministerio[] = [
     descripcion:
       "Una congregación hermana que comparte la misma fe y el mismo llamado: llevar el evangelio a su comuna.",
     facebook: "https://www.facebook.com/imep.pintana",
-    image: "/assets/church/1.jpg",
+    image: "/assets/church/1.webp",
   },
   {
     id: "granja",
@@ -36,7 +36,7 @@ export const items: Ministerio[] = [
     descripcion:
       "Hermanos que adoran, oran y sirven juntos, siendo luz para las familias de La Granja.",
     facebook: "https://www.facebook.com/profile.php?id=61573868724026",
-    image: "/assets/church/2.jpg",
+    image: "/assets/church/2.webp",
   },
   {
     id: "pudahuel",
@@ -45,7 +45,7 @@ export const items: Ministerio[] = [
     descripcion:
       "Una iglesia que crece en la Palabra y abre sus puertas a todo el que busca a Dios en Pudahuel.",
     facebook: "https://www.facebook.com/profile.php?id=61562327573102",
-    image: "/assets/church/3.jpg",
+    image: "/assets/church/3.webp",
   },
   {
     id: "renca",
@@ -53,7 +53,7 @@ export const items: Ministerio[] = [
     lema: "IMEP Renca",
     descripcion:
       "Una congregación unida en la fe, que adora a Dios y sirve con amor a las familias de Renca.",
-    image: "/assets/church/5.jpg",
+    image: "/assets/church/5.webp",
   },
   {
     id: "lota",
@@ -61,7 +61,7 @@ export const items: Ministerio[] = [
     lema: "IMEP Lota",
     descripcion:
       "Hermanos que llevan el mensaje de esperanza en Cristo y abren sus puertas a toda la comunidad de Lota.",
-    image: "/assets/church/6.jpg",
+    image: "/assets/church/6.webp",
   },
   {
     id: "huechuraba",
@@ -70,6 +70,6 @@ export const items: Ministerio[] = [
     descripcion:
       "Un nuevo templo que se está levantando con fe y esfuerzo. Pronto abrirá sus puertas a la comunidad.",
     enConstruccion: true,
-    image: "/assets/church/4.jpg",
+    image: "/assets/church/4.webp",
   },
 ];

@@ -137,7 +137,7 @@ const Navbar = () => {
               alt="IMEP logo"
               width={100}
               height={100}
-              src="/logo3.png"
+              src="/logo3.webp"
               className={`transition-all duration-500 ${!scrolled ? "w-9 h-9 desk:w-12.5 desk:h-12.5" : isCompact ? "w-7 h-7 desk:w-8 desk:h-8" : "w-8 h-8 desk:w-10 desk:h-10"}`}
             />
             <span className={`font-luxury tracking-wide uppercase leading-none transition-all duration-500 ${isCompact ? "text-lg desk:text-xl" : "text-lg desk:text-3xl"}`}>

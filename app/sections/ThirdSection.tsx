@@ -199,7 +199,7 @@ const ParallexPhoto = () => {
   return (
     <main
       className="relative w-full bg-cover bg-center bg-fixed"
-      style={{ backgroundImage: "url('/w-bg.jpg')" }}
+      style={{ backgroundImage: "url('/w-bg.webp')" }}
     >
       {/* Desktop Section */}
       <section className="hero-parallex section-parallex hidden desk:block">
@@ -239,7 +239,7 @@ const ParallexPhoto = () => {
 
         <div className="hero-img">
           <Image
-            src="/assets/img/1.jpg"
+            src="/assets/img/1.webp"
             alt="Templo Imep Central"
             fill
             className="object-cover rounded-2xl"
@@ -298,7 +298,7 @@ const ParallexPhoto = () => {
 
         <div className="relative mt-8 aspect-4/5 md:aspect-4/3 w-full overflow-hidden rounded-2xl shadow-[0_25px_50px_-20px_rgba(59,47,37,0.6)]">
           <Image
-            src="/assets/img/1.jpg"
+            src="/assets/img/1.webp"
             alt="Templo Imep Central"
             fill
             sizes="(max-width: 1023px) 100vw, 1px"
