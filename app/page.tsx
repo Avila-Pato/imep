@@ -185,34 +185,38 @@ export default function Home() {
       </section>
 
       {/* Oveja sobre el pasto.
-          sheep.webp y grass.webp son capas del MISMO lienzo (recortadas igual, 4078×1978),
-          así que van superpuestas al mismo tamaño y encajan solas. Una sola pieza
-          que escala junta en cualquier pantalla (--w = ancho de la pieza):
-          - --w = el mayor entre 74.4% del ancho del hero y 1.02× su alto
-            (en pantallas angostas/altas la oveja no se achica demasiado)
-          - la oveja (centro en x = 30.36% del lienzo) queda centrada
-          - el borde del pasto (y = 22.66% del ancho del lienzo) queda al 80% del alto,
+          hero-sheep.webp y hero-grass.webp son capas del MISMO lienzo (5709×1978), así que van
+          superpuestas al mismo tamaño y encajan solas. El pasto se alargó a la derecha
+          con un reflejo de su borde, para poder mover la pieza sin que se vea cortado.
+          Una sola pieza que escala junta en cualquier pantalla (--w = ancho del lienzo):
+          - --w = 104% del ancho del hero, pero no más de 1.68× su alto (en pantallas
+            anchas no crece hasta tapar el título) ni menos de 1.43× su alto (en
+            pantallas angostas/altas no queda diminuta)
+          - la oveja (centro en x = 21.69% del lienzo) queda en --cx: al centro en
+            celular/tablet y un poco a la derecha en escritorio (lado del título);
+            si hiciera falta, se corre lo justo para que el pasto llegue al borde derecho
+          - el borde del pasto (y = 16.19% del ancho del lienzo) queda al 80% del alto,
             o más arriba si el hero es bajo, para que no lo tape el degradado inferior.
           La capa externa mide lo mismo que el hero: sus unidades cqw/cqh son las del hero.
           Va aparte y no en <main> porque container-type fijaría ahí el navbar. */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden" style={{ containerType: "size" }}>
         <div
-          className="absolute"
+          className="absolute [--cx:50cqw] desk:[--cx:53cqw]"
           style={
             {
-              "--w": "max(74.42cqw, 101.95cqh)",
+              "--w": "max(min(104.19cqw, 168cqh), 142.73cqh)",
               width: "var(--w)",
-              aspectRatio: "4078 / 1978",
-              left: "calc(50cqw - 0.3036 * var(--w))",
-              top: "calc(min(80cqh, 100cqh - 12rem) - 0.2266 * var(--w))",
+              aspectRatio: "5709 / 1978",
+              left: "max(var(--cx) - 0.2169 * var(--w), 100cqw - var(--w))",
+              top: "calc(min(80cqh, 100cqh - 12rem) - 0.1619 * var(--w))",
             } as React.CSSProperties
           }
         >
           <div className="bee absolute inset-0">
-            <Image alt="" src="/assets/sheep.webp" fill priority sizes="(max-width: 1023px) 150vw, 75vw" className="object-contain" />
+            <Image alt="" src="/assets/hero-sheep.webp" fill priority sizes="(max-width: 1023px) 210vw, 105vw" className="object-contain" />
           </div>
           <div className="shape absolute inset-0">
-            <Image alt="" src="/assets/grass.webp" fill priority sizes="(max-width: 1023px) 150vw, 75vw" className="object-contain" />
+            <Image alt="" src="/assets/hero-grass.webp" fill priority sizes="(max-width: 1023px) 210vw, 105vw" className="object-contain" />
           </div>
         </div>
       </div>
