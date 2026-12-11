@@ -61,7 +61,7 @@ const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "Church",
   name: "Imep Central",
-  alternateName: "Iglesia Misión Evangélica Pentecostal",
+  alternateName: ["Iglesia Misión Evangélica Pentecostal", "Iglesia IMEP El Bosque"],
   url: "https://www.iglesiaimep.com",
   logo: "https://www.iglesiaimep.com/icon.png",
   image: "https://www.iglesiaimep.com/opengraph-image.jpg",
@@ -75,6 +75,8 @@ const JSON_LD = {
   },
   geo: { "@type": "GeoCoordinates", latitude: IGLESIA.coords[0], longitude: IGLESIA.coords[1] },
   hasMap: IGLESIA.googleMaps,
+  // une el sitio con la ficha de Google Maps
+  sameAs: [IGLESIA.fichaGoogle],
   openingHoursSpecification: HORARIOS.map((c) => ({
     "@type": "OpeningHoursSpecification",
     dayOfWeek: DAY[c.weekday],

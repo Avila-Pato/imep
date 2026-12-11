@@ -4,6 +4,8 @@ export const IGLESIA = {
   coords: [-33.5821853, -70.6739371] as [number, number],
   googleMaps:
     "https://www.google.com/maps/dir/?api=1&destination=-33.5821853,-70.6739371",
+  // ficha de Google Maps / Perfil de Empresa ("Iglesia IMEP El Bosque")
+  fichaGoogle: "https://share.google/WNPMClXdH1knaFFLc",
   waze: "https://waze.com/ul?ll=-33.5821853,-70.6739371&navigate=yes",
 };
 
