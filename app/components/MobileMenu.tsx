@@ -120,7 +120,7 @@ const MobileMenu = ({ open, onClose, active }: MobileMenuProps) => {
             ))}
           </ul>
           <a
-            href={IGLESIA.googleMaps}
+            href={IGLESIA.fichaGoogle}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-6 flex items-center gap-2 text-xs text-stone-400"
