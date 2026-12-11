@@ -126,7 +126,7 @@ const FifthSection = () => {
             <p className="font-luxury mt-1 text-lg leading-snug">{IGLESIA.direccion}</p>
             <div className="mt-3 flex gap-2">
               <a
-                href={IGLESIA.googleMaps}
+                href={IGLESIA.fichaGoogle}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 rounded-full bg-[#e8c9a0] px-4 py-2 text-center text-[11px] font-semibold tracking-[0.15em] uppercase text-neutral-900 transition-colors hover:bg-white"
