@@ -262,7 +262,7 @@ const SiteLoader = () => {
       intro.progress(1);
       window.removeEventListener("resize", layout);
       try {
-        localStorage.setItem(INTRO_KEY, "1");
+        sessionStorage.setItem(INTRO_KEY, "1");
       } catch {}
       gsap
         .timeline()
