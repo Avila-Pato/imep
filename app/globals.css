@@ -376,7 +376,7 @@
   justify-content: center;
 }
 
-.hero-copy h3 {
+.hero-copy .h3-parallex {
   opacity: 0;
 }
 
@@ -528,7 +528,8 @@
     text-align: center;
   }
   
-  h3 {
+  h3,
+  .h3-parallex {
     font-size: 1rem;
     text-align: center;
   }

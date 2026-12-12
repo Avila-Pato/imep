@@ -18,12 +18,12 @@ const ParallexPhoto = () => {
     // Creamos un contexto limpio de GSAP
     const ctx = gsap.context(() => {
       // SplitText dentro de ctx para que .revert() lo limpie automáticamente
-      const heroCopySplit = SplitText.create(".hero-copy h3", {
+      const heroCopySplit = SplitText.create(".hero-copy .h3-parallex", {
         type: "words",
         wordsClass: "word",
       });
 
-      const titleHeroSplit = SplitText.create(".hero-header h1", {
+      const titleHeroSplit = SplitText.create(".hero-header .h1-parallex", {
         type: "words",
         wordsClass: "word",
       });
@@ -82,7 +82,7 @@ const ParallexPhoto = () => {
               y: copyStart.y,
               opacity: 0,
             });
-            gsap.set(".hero-copy h3", { opacity: 1 });
+            gsap.set(".hero-copy .h3-parallex", { opacity: 1 });
 
             heroCopySplit.words.forEach((w) => gsap.set(w, { opacity: 0 }));
             titleHeroSplit.words.forEach((w) => gsap.set(w, { opacity: 0 }));
@@ -232,7 +232,7 @@ const ParallexPhoto = () => {
             pentecostal
           </p>
           <p className="mt-2 text-[11px] tracking-[0.3em] uppercase text-[#3b2f25]/60">
-            El Bosque · Santiago
+            El Bosque · Santiago de Chile
           </p>
           <span className="mt-6 block h-px w-16 bg-linear-to-l from-transparent to-[#3b2f25]/60" />
         </div>
@@ -266,23 +266,23 @@ const ParallexPhoto = () => {
               >
                 Bienvenidos al
               </p>
-              <h1
+              <h2
                 className="h1-parallex font-luxury"
                 style={{ fontSize: "clamp(2.25rem, 4.2vw, 4.25rem)", letterSpacing: "0.1em", marginTop: "0.4rem", textAlign: "left" }}
               >
                 Templo Imep Central
-              </h1>
+              </h2>
               <span className="mt-5 block h-px w-28 bg-linear-to-r from-[#e8c9a0] to-transparent" />
             </div>
             <div
               className="hero-copy"
               style={{ position: "relative", top: "auto", bottom: "auto", left: "auto", padding: 0, width: "auto", marginTop: "1.5rem", justifyContent: "flex-start" }}
             >
-              <h3 className="h3-parallex font-luxury">
+              <p className="h3-parallex font-luxury">
                 Iglesia misión evangélica pentecostal, fundada con la visión de
                 ser un templo de adoración, enseñanza y comunión para la gloria
                 de Dios.
-              </h3>
+              </p>
             </div>
           </div>
         </div>
@@ -316,7 +316,7 @@ const ParallexPhoto = () => {
           un templo de adoración, enseñanza y comunión para la gloria de Dios.
         </p>
         <p className="mt-4 pl-4 text-[10px] tracking-[0.3em] uppercase text-[#3b2f25]/60">
-          El Bosque · Santiago
+          El Bosque · Santiago de Chile
         </p>
       </section>
     </main>

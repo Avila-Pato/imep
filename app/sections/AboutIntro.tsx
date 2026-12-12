@@ -69,8 +69,9 @@ const AboutIntro = () => {
           aprende y sirve
         </h2>
         <p className="about-reveal font-luxury mx-auto mt-5 max-w-xl text-sm md:text-lg text-stone-300/80">
-          Un lugar para crecer en la palabra, servir con amor y vivir en
-          comunión.
+          Somos una iglesia evangélica pentecostal en la comuna de El Bosque,
+          Santiago de Chile: un lugar para crecer en la Palabra, servir con
+          amor y vivir en comunión.
         </p>
 
         <ul className="mt-14 md:mt-20 grid grid-cols-1 gap-12 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-white/10">

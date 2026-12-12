@@ -161,12 +161,12 @@ const SecondSection = () => {
           <span aria-hidden className="font-luxury -mb-6 select-none text-7xl leading-none text-[#e8c9a0]/50 md:-mb-10 md:text-9xl">
             &ldquo;
           </span>
-          <h1 className="font-luxury italic text-stone-100 lg:text-5xl md:text-4xl text-[1.6rem] leading-snug text-center text-balance">
+          <blockquote className="font-luxury italic text-stone-100 lg:text-5xl md:text-4xl text-[1.6rem] leading-snug text-center text-balance">
             Por tanto, aceptaos los unos a los otros,
             {/* en móvil el texto fluye solo (el salto forzado lo cortaba mal) */}
             <br className="hidden desk:block" />{" "}
             como también Cristo nos aceptó.
-          </h1>
+          </blockquote>
 
           <div className="mt-6 flex items-center gap-4">
             <span className="block h-px w-10 bg-[#e8c9a0]/50 md:w-16" />
@@ -216,7 +216,7 @@ const SecondSection = () => {
                   <div className="arch-photo absolute inset-y-0 -inset-x-[10%]">
                     <Image
                       src={src}
-                      alt={`Momento de la iglesia ${i + 1}`}
+                      alt={`Culto en la Iglesia Imep Central, El Bosque (foto ${i + 1})`}
                       fill
                       sizes="(min-width: 768px) 26vw, 80vw"
                       className="object-cover"
@@ -256,7 +256,7 @@ const SecondSection = () => {
                 >
                   <Image
                     src={SLIDES[i].src}
-                    alt={`Momento de la iglesia ${i + 1}`}
+                    alt={`Culto en la Iglesia Imep Central, El Bosque (foto ${i + 1})`}
                     fill
                     sizes="(max-width: 1023px) 70vw, 1px"
                     className="object-cover"
