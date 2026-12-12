@@ -68,8 +68,8 @@ const JSON_LD = {
   },
   geo: { "@type": "GeoCoordinates", latitude: IGLESIA.coords[0], longitude: IGLESIA.coords[1] },
   hasMap: IGLESIA.googleMaps,
-  // une el sitio con la ficha de Google Maps
-  sameAs: [IGLESIA.fichaGoogle],
+  // une el sitio con la ficha de Google Maps y las redes de la iglesia
+  sameAs: [IGLESIA.fichaGoogle, IGLESIA.facebook, IGLESIA.instagram],
   openingHoursSpecification: HORARIOS.map((c) => ({
     "@type": "OpeningHoursSpecification",
     dayOfWeek: DAY[c.weekday],

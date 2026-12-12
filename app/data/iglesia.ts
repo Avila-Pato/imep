@@ -6,6 +6,8 @@ export const IGLESIA = {
     "https://www.google.com/maps/dir/?api=1&destination=-33.5821853,-70.6739371",
   // ficha de Google Maps / Perfil de Empresa ("Iglesia IMEP El Bosque")
   fichaGoogle: "https://share.google/WNPMClXdH1knaFFLc",
+  facebook: "https://www.facebook.com/iglesiajesus.untesoroparacompartir",
+  instagram: "https://www.instagram.com/imep_central_/",
   waze: "https://waze.com/ul?ll=-33.5821853,-70.6739371&navigate=yes",
 };
 
