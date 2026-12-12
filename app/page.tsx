@@ -16,6 +16,7 @@ import AboutIntro from "./sections/AboutIntro";
 import { lenisRef } from "./lib/lenis";
 import { onSiteReady } from "./lib/siteReady";
 import SiteLoader from "./components/SiteLoader";
+import Footer from "./components/Footer";
 import { HeroParticles, HeroScrollHint, HeroVerse } from "./components/HeroExtras";
 
 import { isDesktop } from "./lib/media";
@@ -239,7 +240,7 @@ export default function Home() {
       <div id="ministerios" data-nav-theme="dark">
         <FourthSection />
       </div>
-      {/* Seccion del MAPA */}
+      <Footer />
     </>
   );
 }

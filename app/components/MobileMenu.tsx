@@ -2,6 +2,7 @@
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { HORARIOS, IGLESIA } from "../data/horarios";
+import { FacebookIcon, InstagramIcon } from "./SocialIcons";
 
 interface MobileMenuProps {
   open: boolean;
@@ -133,15 +134,11 @@ const MobileMenu = ({ open, onClose, active }: MobileMenuProps) => {
           </a>
           <div className="mt-3 flex items-center gap-5 text-xs text-stone-400">
             <a href={IGLESIA.facebook} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#e8c9a0" aria-hidden><path d="M14 8h3V4h-3c-2.8 0-4 1.7-4 4.2V10H7v4h3v8h4v-8h3l1-4h-4V8.5c0-.3.2-.5.5-.5z" /></svg>
+              <span className="text-[#e8c9a0]"><FacebookIcon size={13} /></span>
               Facebook
             </a>
             <a href={IGLESIA.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e8c9a0" strokeWidth="2" aria-hidden>
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="0.6" fill="#e8c9a0" />
-              </svg>
+              <span className="text-[#e8c9a0]"><InstagramIcon size={13} /></span>
               Instagram
             </a>
           </div>
